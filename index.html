@@ -838,7 +838,7 @@
       .btl-meta{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:.86rem; color:#dbe2ff; font-variant-numeric:tabular-nums; }
       .btl-meta b{ color:var(--gold-bright); }
       .btl-energy{ font-size:1.02rem; font-weight:800; color:#ffe873; }
-      .btl-log{ margin-top:10px; font-size:.82rem; line-height:1.65; color:#aebcf5; max-height:132px; overflow-y:auto; border-top:1px dashed #3c4a7d; padding-top:8px; }
+      .btl-log{ margin-top:10px; font-size:.82rem; line-height:1.65; color:#aebcf5; max-height:none; overflow:visible; border-top:1px dashed #3c4a7d; padding-top:8px; }   /* v62：内側スクロールを廃止し、画面のスクロール1本に統一（二重スクロール解消） */
       .btl-hand{ display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; justify-content:center; }
       .btl-card{ flex:1 1 128px; max-width:168px; min-height:118px; text-align:left; border-radius:12px; border:1.5px solid #5b8fd9; background:linear-gradient(170deg,#1d2c63,#131f49); color:#eef1ff; padding:9px 11px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:3px; }
       .btl-card.atk{ border-color:#e0654f; } .btl-card.def{ border-color:#37c978; } .btl-card.heal{ border-color:#f28bb4; } .btl-card.skill{ border-color:var(--gold-bright); }
@@ -1116,6 +1116,15 @@
       .btl-arena.od-frame{ border-color:#ffd23e; box-shadow:0 0 0 2px rgba(255,210,62,.55), 0 0 22px rgba(255,210,62,.35), inset 0 0 18px rgba(120,180,255,.25); animation:odFramePulse 1.6s ease-in-out infinite; }
       @keyframes odFramePulse{ 0%,100%{ box-shadow:0 0 0 2px rgba(255,210,62,.45), 0 0 14px rgba(255,210,62,.25); } 50%{ box-shadow:0 0 0 3px rgba(255,210,62,.8), 0 0 30px rgba(255,210,62,.5), inset 0 0 24px rgba(120,180,255,.35); } }
       .px-od{ filter:drop-shadow(0 0 6px rgba(255,210,62,.95)) drop-shadow(2px 0 3px rgba(120,180,255,.7)); animation:odAura .9s ease-in-out infinite alternate; }
+      /* v62：OVER DRIVE中でも、行動した役者の「体の動き」をオーラより優先する。
+         .px-od の animation 指定が（単独クラス同士・後勝ちで）px-melee等を上書きし、
+         コピー体のドットが動かず残像だけに見えていた不具合の修正。2クラス指定で優先度を上げる */
+      .px-od.px-melee{ animation:pxMelee calc(var(--fxd,1)*.85s) ease; }
+      .px-od.px-lunge{ animation:pxLunge .55s ease; }
+      .px-od.px-cast{ animation:pxCast calc(var(--fxd,1)*.78s) ease; }
+      .px-od.px-dash{ animation:pxDash calc(var(--fxd,1)*1s) ease; }
+      .px-od.px-hit{ animation:pxHit .45s steps(2,end) 2; }
+      .px-od.px-knock-l{ animation:pxKnockL calc(var(--fxd,1)*.4s) ease; }
       @keyframes odAura{ from{ transform:translateY(0); } to{ transform:translateY(-3px); } }
       .btl-od-banner{ margin-top:10px; text-align:center; font-weight:900; font-size:1.25rem; letter-spacing:.14em; color:#ffe27a; background:linear-gradient(90deg, rgba(245,185,33,.08), rgba(245,185,33,.32), rgba(245,185,33,.08)); border:1.5px solid #ffd23e; border-radius:10px; padding:8px 10px; animation:odBannerIn .5s ease-out; }
       .btl-od-banner span{ display:block; font-size:.8rem; letter-spacing:.02em; color:#fff3c4; font-weight:700; margin-top:2px; }
@@ -1181,6 +1190,10 @@
       /* B3：名前ラベルは「…」で切らず、折り返して全文を見せる */
       .px-unit .px-name{ max-width:170px; overflow:visible; white-space:normal; text-overflow:clip; text-align:center; line-height:1.3; }
       @media (max-width:560px){ .px-unit .px-name{ max-width:104px; } }
+      /* v62：名札は単語の途中で割らない（keep-all：区切りは「・」「（）」等の自然な位置だけ。
+         縦持ちではフォントを少し小さくして全文を収める） */
+      .px-unit .px-name{ word-break:keep-all; line-break:strict; overflow-wrap:break-word; }
+      @media (max-width:560px){ .px-unit .px-name{ font-size:.6rem; max-width:112px; } }
       /* A2：ノードのパネルはマップの上に重ねるポップアップで開く */
       .dgn-pop-backdrop{ position:fixed; inset:0; z-index:110; background:rgba(5,8,24,.55); }
       .dgn-panel-pop{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:120; width:min(700px,94vw); max-height:88vh; overflow-y:auto; margin-top:0 !important; box-shadow:0 24px 60px rgba(0,0,0,.6); }
@@ -1192,6 +1205,35 @@
       @keyframes recPulse61{ 0%,100%{ box-shadow:0 0 0 2px #ffd23e, 0 0 10px rgba(255,210,62,.55); } 50%{ box-shadow:0 0 0 3px #ffd23e, 0 0 22px rgba(255,210,62,1); } }
       .btl-tile .t-rec{ font-size:.68rem; padding:2px 9px; }
       @media (prefers-reduced-motion: reduce){ .btl-tile.rec{ animation:none; } }
+      /* ---------- v62：戦闘画面の立て直し ---------- */
+      /* 項目2：行動チップはキャラ頭上の固定スロット（通常フロー内に置き、ドット絵に重ねない） */
+      .px-chip{ display:flex; align-items:center; justify-content:center; min-height:1.25em; font-size:.64rem; font-weight:800; color:#ffe9a8; white-space:nowrap; max-width:150px; }
+      .px-chip.show{ background:rgba(10,17,48,.92); border:1px solid var(--gold); border-radius:999px; padding:1px 8px; box-shadow:0 3px 10px rgba(0,0,0,.45); overflow:hidden; text-overflow:ellipsis; animation:playedIn calc(var(--fxd,1)*.5s) ease; }
+      /* 項目1：状態異常はアイコン＋数字のバッジに圧縮。タップで詳細を画面内の帯で開く */
+      .btl-badge{ font-family:inherit; font-size:.78rem; font-weight:800; color:#ffe9a8; background:rgba(255,255,255,.07); border:1px solid #3c4a7d; border-radius:999px; padding:2px 10px; cursor:pointer; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .btl-badge.bad{ color:#ff9d9d; border-color:rgba(224,101,79,.6); }
+      .btl-badge.foe{ color:#ffd9a8; }
+      .btl-badge[aria-expanded="true"]{ border-color:var(--gold); background:rgba(245,185,33,.18); }
+      .btl-bars{ position:relative; }
+      .btl-status-pop{ position:absolute; top:calc(100% + 6px); left:4px; right:4px; z-index:42; background:#101c42; border:1.5px solid var(--gold); border-radius:12px; padding:10px 12px; font-size:.84rem; line-height:1.6; color:#eef1ff; box-shadow:0 14px 34px rgba(0,0,0,.5); display:flex; gap:10px; align-items:flex-start; }
+      .btl-status-pop .sp-text{ flex:1 1 auto; }
+      .btl-status-pop button{ flex:0 0 auto; }
+      /* 項目9：勝利報酬は前面中央のオーバーレイで出す */
+      .btl-reward-modal{ width:min(700px,94vw); max-height:88vh; overflow-y:auto; }
+      .btl-reward-modal .btl-card{ min-height:0; }
+      .btl-reward-modal .btl-card{ cursor:default; }
+      .btl-reward-foot{ display:flex; gap:8px; margin-top:auto; padding-top:8px; }
+      .btl-reward-foot .primary-btn{ flex:1 1 auto; }
+      /* 項目6：手札の同名集約タイル */
+      .btl-tile .t-stack{ position:absolute; top:-7px; right:-5px; background:linear-gradient(180deg,#ffd968,var(--gold-bright)); color:#3a2a00; font-weight:900; font-size:.72rem; border-radius:999px; padding:1px 8px; box-shadow:0 2px 8px rgba(0,0,0,.5); z-index:2; }
+      .btl-tile.stack-all{ border-style:dashed; }
+      .btl-expand-list{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:10px; }
+      /* 項目10：戦闘の導入説明（初回は全文、以降は短文＋詳しく見る） */
+      .btl-intro{ font-size:.84rem; color:#cdd7ff; line-height:1.65; margin-top:10px; background:rgba(255,255,255,.04); border:1px solid #2c3d78; border-radius:12px; padding:9px 12px; }
+      .btl-intro .btn-row{ margin-top:8px; }
+      /* 項目11：ナビ警告の「今後出さない」チェック */
+      .btl-warn-navi{ display:flex; gap:8px; align-items:center; justify-content:center; font-size:.86rem; font-weight:700; color:inherit; margin:10px 0 2px; cursor:pointer; }
+      .btl-warn-navi input{ width:18px; height:18px; accent-color:var(--gold-bright); }
       /* B2：横持ち（背の低い画面）ではアリーナを広く使う */
       @media (orientation:landscape) and (max-height:520px){
         .btl-arena{ padding:24px 18px 18px; }
@@ -2338,6 +2380,7 @@ function defaultState(){
     battleAutoRemember:true,
     battleAutoLast:false,
     naviWarn:true,   /* v61：オート戦闘のナビ警告（もこもこの危険警告）のON/OFF。既定ON */
+    btlIntroSeen:false,   /* v62：戦闘の導入説明を全文で見たか（初回の潜行だけ全文表示にする） */
     /* カード＋ノード便の新フィールド（旧セーブは初期値で移行）：
        noiseCores＝カード強化材料「ノイズの核」の所持数（恒常在庫。休憩のカード強化で消費）
        cardsSeen＝カード図鑑の発見記録（カードID→true）
@@ -2884,6 +2927,7 @@ function parseSave(raw){
     if(typeof d.battleAutoRemember !== "boolean") d.battleAutoRemember = true;
     if(typeof d.battleAutoLast !== "boolean") d.battleAutoLast = false;
     if(typeof d.naviWarn !== "boolean") d.naviWarn = true;
+    if(typeof d.btlIntroSeen !== "boolean") d.btlIntroSeen = false;   /* v62追加項目 */
     /* v61：時間制タイマーの意味変更（epoch期限→残り時間ミリ秒）への移行。
        判定は移行前の元データ（o）で行う（既定値の fxVer:1 で誤って済んだことにしない）。
        旧セーブは「読み込んだ時点で残っている時間」に変換するので、
@@ -3118,6 +3162,9 @@ function toast(msg){
   pumpToast();
 }
 function pumpToast(){
+  /* v62（項目9）：勝利報酬のオーバーレイ表示中はトーストを出さない（報酬が覆われないように）。
+     キューに残しておき、報酬が片付いたタイミングで流す */
+  if(typeof BTL !== "undefined" && BTL && BTL.phase === "won" && BTL.rewardChoices) return;
   while(toastActive.length < TOAST_MAX_VISIBLE && toastQueue.length > 0){
     showToast(toastQueue.shift());
   }
@@ -4970,8 +5017,8 @@ var NEWS_STATIC = [
   "【食】青りんごが電子海で人気です。もこもこのおやつとして注文が殺到中とのこと",
   "【巣】もこもこの巣の拡張工事、設計図が公開されました。温かい寝床と星見台が目玉です",
   "【伏線】創星炉の星の卵、殻の内側から小さな鼓動のような音が聞こえたという報告があります",
-  "【予告】電子海の深部で「眠る宝物庫」の反応が観測されました。レリックと呼ばれる宝の噂が広がっています",
-  "【予告】地下迷宮への入口らしき扉が電子海の底で見つかりました。開くのはまだ先のようです",
+  "【探検】電子海の深部の宝物庫から、レリックの反応が届いています。持ち帰った魔導士の武勇伝が広がっています",
+  "【探検】電子海の底の地下迷宮では、今日も魔導士たちが深く潜っています。最深到達の噂が絶えません",
   "【予告】電子サーフィンの名手たちが、波の記録更新に向けて練習中です。パトロールの季節が近づいています",
   "【生活】電子海の住民の間で「お当番」制度が話題です。巣の番・炉の番・門の番・空の番、持ち場で輝く仕組みだそうです",
   "【気象】星屑前線が接近中。今夜は聖域付近で流れ星が見られるでしょう",
@@ -4990,16 +5037,16 @@ var NEWS_STATIC = [
   "【落語】運命の欠片がぎっしり詰まったデータ財布を拾う夢を見た魔導士が、今朝は電子海へ漕ぎ出すのをやめて、朝活に集中したそうです。夢オチならぬ、働きオチでした",
   "【落語】骨董級のレリックが、迷い込んだ猫データのごはん皿にされていたそうです。猫タロットの世界から迷い込んだというその猫は、皿の上で満足そうに丸くなっています",
   /* 落語ニュース第2弾（Carbonの下書きをそのまま採用 2026-12-02） */
-  "電子寄席が開演、出囃子の三味線に乗せて心地よい静電気が広がる",
-  "人気噺家の「まくら」がウケすぎ、客席の帯電量が通常の三倍に",
-  "真打の扇子がひと振り、そばをすする音だけで小規模な雷雲が発生",
-  "高座の「めくり」が自動更新に対応、前座の仕事が減り少し寂しげ",
-  "早口演目『電子寿限無』、長すぎる名前で回線がわずかに混雑中",
-  "深夜の屋台で『時そば』ブーム、時刻同期のズレにご注意ください",
-  "「雷まんじゅうがこわい」と語る町人、実は甘党と判明し話題に",
-  "演目『電子のさんま』が好評、「さんまは高圧電流に限る」と殿様",
-  "期待の二つ目が真打昇進へ、祝いの紙吹雪が光の粒となって舞う",
-  "寄席の見事な「サゲ」に雷の魔導士も拍手、思わず雷魔力がこぼれる"
+  "【落語】電子寄席が開演、出囃子の三味線に乗せて心地よい静電気が広がる",
+  "【落語】人気噺家の「まくら」がウケすぎ、客席の帯電量が通常の三倍に",
+  "【落語】真打の扇子がひと振り、そばをすする音だけで小規模な雷雲が発生",
+  "【落語】高座の「めくり」が自動更新に対応、前座の仕事が減り少し寂しげ",
+  "【落語】早口演目『電子寿限無』、長すぎる名前で回線がわずかに混雑中",
+  "【落語】深夜の屋台で『時そば』ブーム、時刻同期のズレにご注意ください",
+  "【落語】「雷まんじゅうがこわい」と語る町人、実は甘党と判明し話題に",
+  "【落語】演目『電子のさんま』が好評、「さんまは高圧電流に限る」と殿様",
+  "【落語】期待の二つ目が真打昇進へ、祝いの紙吹雪が光の粒となって舞う",
+  "【落語】寄席の見事な「サゲ」に雷の魔導士も拍手、思わず雷魔力がこぼれる"
 ];
 /* 時間帯限定ニュース：ゲーム内の時間帯フェーズ（早朝／朝／昼／夕方／夜／深夜）に連動し、その帯の間だけプールに入る */
 var NEWS_TIMED = {
@@ -5438,7 +5485,7 @@ function doAwaken(isAuto){
     fateShards:S.fateShards, resonanceLv:S.resonanceLv, resonanceExp:S.resonanceExp, relics:S.relics,
     dungeonUnlocked:S.dungeonUnlocked, dungeonRun:S.dungeonRun, dungeonClears:S.dungeonClears, dungeonBestDepth:S.dungeonBestDepth,
     sternLv:S.sternLv, fateTotal:S.fateTotal, battlesWonTotal:S.battlesWonTotal,
-    battleAutoRemember:S.battleAutoRemember, battleAutoLast:S.battleAutoLast, naviWarn:S.naviWarn, fxVer:1,
+    battleAutoRemember:S.battleAutoRemember, battleAutoLast:S.battleAutoLast, naviWarn:S.naviWarn, fxVer:1, btlIntroSeen:S.btlIntroSeen,
     /* 覚醒の引き継ぎ漏れ修正（2026-11-21）：カード＋ノード便以降に増えた恒常フィールドも持ち越す。
        ノイズの核・カード図鑑・1タップ設定・保存デッキ・電子コピー体登録が覚醒で消えていた不具合の修正 */
     noiseCores:S.noiseCores, cardsSeen:S.cardsSeen, oneTapBattle:S.oneTapBattle, freeDeck:S.freeDeck,
@@ -5461,7 +5508,7 @@ function doAwaken(isAuto){
   S.relics = keep.relics || {}; S.dungeonUnlocked = !!keep.dungeonUnlocked; S.dungeonRun = keep.dungeonRun || null; S.dungeonClears = keep.dungeonClears || 0; S.dungeonBestDepth = keep.dungeonBestDepth || 0;
   S.sternLv = keep.sternLv || 0; S.fateTotal = keep.fateTotal || 0; S.battlesWonTotal = keep.battlesWonTotal || 0;
   S.battleAutoRemember = keep.battleAutoRemember !== false; S.battleAutoLast = !!keep.battleAutoLast;
-  S.naviWarn = keep.naviWarn !== false; S.fxVer = 1;
+  S.naviWarn = keep.naviWarn !== false; S.fxVer = 1; S.btlIntroSeen = !!keep.btlIntroSeen;
   S.noiseCores = keep.noiseCores || 0; S.cardsSeen = keep.cardsSeen || {}; S.oneTapBattle = !!keep.oneTapBattle; S.freeDeck = Array.isArray(keep.freeDeck) ? keep.freeDeck : [];
   S.deckSlots = keep.deckSlots || null; S.ghosts = Array.isArray(keep.ghosts) ? keep.ghosts : []; S.ghostParty = Array.isArray(keep.ghostParty) ? keep.ghostParty : []; S.ghostName = keep.ghostName || "";
   S.trainLv = (keep.trainLv && typeof keep.trainLv === "object") ? keep.trainLv : { raigeki:0, zangeki:0, taijutsu:0, jutsushiki:0 };
@@ -5671,7 +5718,7 @@ document.querySelectorAll("[data-contact-cat]").forEach(function(b){
 var cmb61 = $("contactMailBtn");
 if(cmb61) cmb61.addEventListener("click", function(){
   var subject = "【放置ゲーム 雷の魔導士りんご】" + contactCat61;
-  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v61（APP_VERSION 15）\n\n内容：\n（ここに書いてください）" +
+  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v62（APP_VERSION 16）\n\n内容：\n（ここに書いてください）" +
     (contactCat61 === "不具合の報告" ? "\n\n※ 不具合の報告では、セーブファイルがあると助かります。設定タブの「セーブの書き出し」→「ファイルに保存」で出した .txt ファイルを、このメールに添付してください。" : "");
   location.href = "mailto:mokomoko-py@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
@@ -7892,6 +7939,13 @@ function dgnEnterNode(id){
     run.state = "battle";
     run.pending = id;
   }
+  /* v62（項目8）：戦闘ノードはタップで即戦闘にする（確認ポップアップを経由しない）。
+     オートの初期値は従来のパネルと同じ規則（前回値を覚える設定なら前回値、そうでなければ手動）。
+     ポップアップにあった情報（基礎補正・デッキ枚数・勝利報酬・深層の強化）は戦闘画面のメタ行へ移した。
+     なお run.state === "battle" のまま再読み込みした場合は、従来のパネルから開始できる（保険として残す） */
+  if(node.type !== "chest" && run.state === "battle" && run.pending === id && !BTL){
+    startBattle(S.battleAutoRemember ? !!S.battleAutoLast : false);
+  }
   saveGame(true);
   render();
   /* v61：進入結果のパネルはマップの上のポップアップで開くため、スクロールで寄せる処理は不要になった */
@@ -8977,7 +9031,7 @@ function startBattle(auto){
     autoPlayCount: 0, autoFreeChain: 0, autoSeenStates: {}, autoCutReason: null, autoFinisher: false,
     /* 表示＋オート便：オート危険警告の状態（warnPopup＝表示中の警告文／warnMuteUntilTurn＝警告を出さないターン／
        warnTurn・warnFoeHp・warnPartyHp・warnStall＝足踏み検知の記録）。すべて戦闘中だけの実行時状態で、保存対象ではない */
-    warnPopup: null, warnMuteUntilTurn: 0, warnTurn: 0, warnFoeHp: 0, warnPartyHp: 0, warnStall: 0,
+    warnPopup: null, warnMuteUntilTurn: 0, warnTurn: 0, warnFoeHp: 0, warnPartyHp: 0, warnStall: 0, statusDetailKey: null, statusDetails: {}, handExpand: null, introOpen: false, handTileCount: 0,
     /* v49：エンジン札のターン内使用回数（カードID→このターンに出した回数）。
        ターンが変わるたびに btlEndTurn でリセットされる。実行時状態で保存対象ではない */
     engineUsed: {},
@@ -10280,6 +10334,7 @@ function btlCommitVictory(chosenCardId){
   }
   saveGame(true);
   render();
+  pumpToast();   /* v62：報酬オーバーレイ表示中に遅延していたトーストを流す */
 }
 function btlDefeat(){
   if(!BTL) return;
@@ -10507,7 +10562,7 @@ function btlFitHand(){
   if(!handEl || !BTL) return;
   var w = handEl.clientWidth - 20;   /* 左右パディング分 */
   if(w <= 0) return;
-  var n = Math.max(1, BTL.hand.length);
+  var n = Math.max(1, BTL.handTileCount || BTL.hand.length);   /* v62：集約後のタイル数で大きさを決める */
   var perRow = w >= 900 ? 12 : (w >= 560 ? 8 : 5);
   perRow = Math.max(1, Math.min(perRow, n));
   var size = Math.floor((w - (perRow - 1) * 8) / perRow);
@@ -10554,7 +10609,7 @@ function btlFxHtml(){
   var showHeal = (fx && fx.kind === "heal") || BTL.fxHeal;
   if(fx){
     var big = fx.power >= 2;
-    if(fx.label) out += '<div class="btl-played">▶ ' + escapeHtml(fx.label) + "</div>";
+    /* v62（項目2）：行動チップ（▶カード名）は浮遊表示をやめ、役者の頭上スロット（renderBattle内）へ移した */
     if(fx.kind === "bolt"){
       /* 紅雷：その場から離れた位置へ紅い稲妻を落とす＋紅い粒子 */
       out += '<svg class="btl-boltfx' + (big ? " big" : "") + '" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><polyline points="58,2 30,62 50,62 22,120 44,118 18,158" fill="none" stroke="#ff3b30" stroke-width="7" stroke-linejoin="round" style="filter:drop-shadow(0 0 9px rgba(255,60,50,.95));"/><polyline points="58,2 30,62 50,62 22,120 44,118 18,158" fill="none" stroke="#ffd9d2" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -10703,26 +10758,32 @@ function renderBattle(){
   if(BTL.foeAnim && !BTL.enemyDown) foeCls += " px-lunge-l";
   var pxS = btlPxScale();   /* 表示＋オート便：広い画面ではアリーナのドット絵を大きく出す */
   /* パーティ表示は編成に合わせる：コピー体がいる枠は精霊の代わりに、その人の色違いドットと名前が出る */
-  var partyUnitsHtml = '<div class="px-unit"><span class="' + ringoCls + '">' + pxSprite("ringo", Math.round(62 * pxS)) + '</span><span class="px-name">りんご（カード）</span></div>';
+  var playedFx = BTL.fx || null;
+  function chipFor(key){
+    if(playedFx && playedFx.label && BTL.actorAnim === key) return '<span class="px-chip show">▶ ' + escapeHtml(playedFx.label) + "</span>";
+    return '<span class="px-chip" aria-hidden="true"></span>';
+  }
+  var foeChip = (playedFx && playedFx.label && BTL.foeAnim) ? '<span class="px-chip show">▶ ' + escapeHtml(playedFx.label) + "</span>" : '<span class="px-chip" aria-hidden="true"></span>';
+  var partyUnitsHtml = '<div class="px-unit">' + chipFor("ringo") + '<span class="' + ringoCls + '">' + pxSprite("ringo", Math.round(62 * pxS)) + '</span><span class="px-name">りんご（カード）</span></div>';
   (BTL.partyList || [{ kind:"moko" }, { kind:"aoi" }, { kind:"aka" }]).forEach(function(cp){
     if(cp.kind === "moko"){
-      partyUnitsHtml += '<div class="px-unit"><span class="' + mokoCls + '">' + pxSprite("moko", Math.round(46 * pxS)) + '</span><span class="px-name">もこもこ（援護）</span></div>';
+      partyUnitsHtml += '<div class="px-unit">' + chipFor("moko") + '<span class="' + mokoCls + '">' + pxSprite("moko", Math.round(46 * pxS)) + '</span><span class="px-name">もこもこ（援護）</span></div>';
     } else if(cp.kind === "aoi"){
-      partyUnitsHtml += '<div class="px-unit"><span class="' + aoiCls + '">' + pxSprite("aoi", Math.round(38 * pxS)) + '</span><span class="px-name">精霊・蒼（防御寄り）</span></div>';
+      partyUnitsHtml += '<div class="px-unit">' + chipFor("aoi") + '<span class="' + aoiCls + '">' + pxSprite("aoi", Math.round(38 * pxS)) + '</span><span class="px-name">精霊・蒼（防御寄り）</span></div>';
     } else if(cp.kind === "aka"){
-      partyUnitsHtml += '<div class="px-unit"><span class="' + akaCls + '">' + pxSprite("aka", Math.round(38 * pxS)) + '</span><span class="px-name">精霊・紅（攻撃寄り）</span></div>';
+      partyUnitsHtml += '<div class="px-unit">' + chipFor("aka") + '<span class="' + akaCls + '">' + pxSprite("aka", Math.round(38 * pxS)) + '</span><span class="px-name">精霊・紅（攻撃寄り）</span></div>';
     } else if(cp.kind === "ghost"){
       var gs = (BTL.ghostsState || [])[cp.gi];
       if(!gs) return;
       var gCls = (BTL.partyHit ? "px-hit px-knock-l" : "px-anim-idle") + (BTL.actorAnim === "ghost" + cp.gi && !BTL.partyHit ? (fxKind === "slash" || fxKind === "slashred" ? " px-melee" : (fxKind === "punch" ? " px-lunge" : " px-cast")) : "") + (gs.od ? " px-od" : "");
       /* v57：普段は名前＋短いバッジ（⚡OD段階）だけにし、詳細はホバーのツールチップ（data-gtip）へ移す */
-      partyUnitsHtml += '<div class="px-unit ghost-unit" data-gtip="' + cp.gi + '" tabindex="0"><span class="' + gCls + '">' + pxGhostSprite(gs.color, Math.round(52 * pxS)) + '</span><span class="px-name">' + escapeHtml(gs.name) + "</span>" + (gs.od ? '<span class="px-badge">⚡OD' + (gs.stage ? gs.stage : "") + "</span>" : "") + "</div>";
+      partyUnitsHtml += '<div class="px-unit ghost-unit" data-gtip="' + cp.gi + '" tabindex="0">' + chipFor("ghost" + cp.gi) + '<span class="' + gCls + '">' + pxGhostSprite(gs.color, Math.round(52 * pxS)) + '</span><span class="px-name">' + escapeHtml(gs.name) + "</span>" + (gs.od ? '<span class="px-badge">⚡OD' + (gs.stage ? gs.stage : "") + "</span>" : "") + "</div>";
     }
   });
   var arenaCls = "btl-arena" + (BTL.odNames && BTL.odNames.length ? " od-frame" : "");
   h += '<div class="' + arenaCls + '" style="--fxd:' + (1 / btlFxSpeed()).toFixed(3) + '"><div class="btl-sides"><div class="btl-party">' +
     partyUnitsHtml +
-    '</div><div class="btl-foe px-unit"><span class="' + foeCls + '">' + pxEnemySprite(e.def, Math.round(84 * pxS)) + '</span><span class="px-name">' + escapeHtml(e.def.name) + "</span></div></div>" + btlFxHtml() + "</div>";
+    '</div><div class="btl-foe px-unit">' + foeChip + '<span class="' + foeCls + '">' + pxEnemySprite(e.def, Math.round(84 * pxS)) + '</span><span class="px-name">' + escapeHtml(e.def.name) + "</span></div></div>" + btlFxHtml() + "</div>";
   /* OVER DRIVE発動バナーと、コピー体の切り札カットイン
      （v51：どちらも保持期限つき。期限内は再描画でも表示し続け、期限切れで消える）
      v57：一時的なお知らせなので、固定表示の盤面（btl-board）には入れず、盤面の下に出す
@@ -10811,37 +10872,93 @@ function renderBattle(){
     (blkNorm > 0 ? '<div class="seg-blk" style="left:' + blkCarryPct + '%;width:' + blkNormPct + '%;"></div>' : "") + partyGhost + "</div>";
   var foeBar = '<div class="btl-hpbar foe' + (pv && pv.lethal ? " lethal" : "") + '"><div class="seg-hp" style="width:' + ePct + '%;"></div>' +
     (e.block > 0 ? '<div class="seg-blk" style="left:0;width:' + foeBlkPct + '%;"></div>' : "") + foeGhost + "</div>";
+  /* v62（項目1）：状態異常はアイコン＋数字のバッジに圧縮する。説明の全文は BTL.statusDetails に積み、
+     バッジのタップでバー直下の帯（画面内に収まる表示）で開く */
+  BTL.statusDetails = {};
+  function stBadge(key, text, cls, ts){
+    return '<button type="button" class="btl-badge ' + (cls || "") + btlStFlash(ts) + '" data-btl-status="' + key + '" aria-expanded="' + (BTL.statusDetailKey === key ? "true" : "false") + '">' + text + "</button>";
+  }
+  var partyBadges = "";
+  if(BTL.block > 0){
+    BTL.statusDetails.pblock = "ブロック " + BTL.block + "：敵のダメージを先に受け止めます。" + (blkCarry > 0 ? "うち " + blkCarry + " は持ち越し分です。" : "") + (BTL.retainTurn ? "このターン終了時に、ブロックを全額持ち越します。" : "通常はターン開始時に消えます（持ち越し構え中は例外）。");
+    partyBadges += stBadge("pblock", "🛡 " + BTL.block, "", 0);
+  } else if(BTL.retainTurn){
+    BTL.statusDetails.pblock = "持ち越し構え中：このターン終了時に、ブロックを全額持ち越します（このターン限り）。";
+    partyBadges += stBadge("pblock", "🛡 構え", "", 0);
+  }
+  if((BTL.thorns || 0) > 0){
+    BTL.statusDetails.pthorns = "棘 " + BTL.thorns + "：攻撃を受けるたび、攻撃してきた敵へ " + BTL.thorns + " ダメージを反射します。";
+    partyBadges += stBadge("pthorns", "🌵 " + BTL.thorns, "", BTL.flashParty.thorns);
+  }
+  if(BTL.pStatus.poison){
+    BTL.statusDetails.ppoison = "毒：ターン開始時に " + BTL.pStatus.poison.dmg + " ダメージを、あと " + BTL.pStatus.poison.turns + " ターン受けます（ブロックでは防げません）。";
+    partyBadges += stBadge("ppoison", "☠ " + BTL.pStatus.poison.dmg, "bad", BTL.flashParty.poison);
+  }
+  var foeBadges = "";
+  if(e.block > 0){
+    BTL.statusDetails.fblock = "敵ブロック " + e.block + "：敵へのダメージを先に受け止めます。";
+    foeBadges += stBadge("fblock", "🛡 " + e.block, "foe", 0);
+  }
+  if(btlEnemyEffBuff() > 0){
+    BTL.statusDetails.fbuff = "敵の攻撃 +" + btlEnemyEffBuff() + "：戦闘を重ねて強くなっています。";
+    foeBadges += stBadge("fbuff", "⚔ +" + btlEnemyEffBuff(), "foe", 0);
+  }
+  if(BTL.eStatus.burn){
+    BTL.statusDetails.fburn = "火傷 " + BTL.eStatus.burn.dmg + "：ターン終了時に " + BTL.eStatus.burn.dmg + " ダメージを受け、毎ターン1ずつ鎮火します。";
+    foeBadges += stBadge("fburn", "🔥 " + BTL.eStatus.burn.dmg, "foe", BTL.flashFoe.burn);
+  }
+  if(BTL.eStatus.paralyze){
+    BTL.statusDetails.fpara = "痺れ：次の行動が50%で失敗します。成功しても攻撃が弱まります。";
+    foeBadges += stBadge("fpara", "⚡ 痺", "foe", BTL.flashFoe.paralyze);
+  }
+  if(BTL.eStatus.bind){
+    BTL.statusDetails.fbind = "束縛：次の攻撃が " + BTL.eStatus.bind.pct + "% 弱くなります。";
+    foeBadges += stBadge("fbind", "🪢 -" + BTL.eStatus.bind.pct + "%", "foe", BTL.flashFoe.bind);
+  }
+  if(BTL.eStatus.weak){
+    BTL.statusDetails.fweak = "弱体：攻撃が " + BTL.eStatus.weak.pct + "% 弱くなります（あと " + BTL.eStatus.weak.turns + " ターン）。";
+    foeBadges += stBadge("fweak", "🔮 -" + BTL.eStatus.weak.pct + "%", "foe", BTL.flashFoe.weak);
+  }
+  if((BTL.eStatus.charge || 0) > 0){
+    BTL.statusDetails.fcharge = "帯電 " + BTL.eStatus.charge + "：ターン終了時に放電して " + chargeDischargeDmg(BTL.eStatus.charge) + " ダメージを受けます。";
+    foeBadges += stBadge("fcharge", "⚡ " + BTL.eStatus.charge, "foe", BTL.flashFoe.charge);
+  }
+  if(bleedTick > 0){
+    BTL.statusDetails.fbleed = "出血 " + BTL.eStatus.bleed + "：敵の行動時に " + bleedTick + " ダメージを受けます。";
+    foeBadges += stBadge("fbleed", "🩸 " + BTL.eStatus.bleed, "foe", BTL.flashFoe.bleed);
+  }
+  var statusPopHtml = "";
+  if(BTL.statusDetailKey && BTL.statusDetails[BTL.statusDetailKey]){
+    statusPopHtml = '<div class="btl-status-pop" role="dialog" aria-label="状態の詳細"><span class="sp-text">' + escapeHtml(BTL.statusDetails[BTL.statusDetailKey]) + '</span><button type="button" class="ghost-btn" id="btlStatusClose">閉じる</button></div>';
+  }
   h += '<div class="btl-bars">' +
-    '<div class="btl-bar-row"><span class="lbl">パーティHP ' + Math.max(0, BTL.hp) + " / " + BTL.maxHp + "</span>" + partyBar + (BTL.block > 0 ? "<span>🛡ブロック " + BTL.block + (blkCarry > 0 ? "（うち持ち越し " + blkCarry + "）" : "") + (BTL.retainTurn ? "（このターン終了時に全額持ち越し）" : "") + "</span>" : (BTL.retainTurn ? '<span class="btl-status-chip">🛡持ち越し構え中（このターン限り）</span>' : "")) + ((BTL.thorns || 0) > 0 ? '<span class="btl-status-chip' + btlStFlash(BTL.flashParty.thorns) + '">🌵棘 ' + BTL.thorns + "（攻撃を受けるたび反射）</span>" : "") + (BTL.pStatus.poison ? '<span class="btl-status-bad' + btlStFlash(BTL.flashParty.poison) + '">☠毒 ' + BTL.pStatus.poison.dmg + "ダメージ／あと" + BTL.pStatus.poison.turns + "ターン</span>" : "") + "</div>" +
-    '<div class="btl-bar-row"><span class="lbl">敵HP ' + Math.max(0, e.hp) + " / " + e.maxHp + "</span>" + foeBar + (e.block > 0 ? "<span>🛡敵ブロック " + e.block + "</span>" : "") + (btlEnemyEffBuff() > 0 ? "<span>攻撃 +" + btlEnemyEffBuff() + "</span>" : "") + (BTL.eStatus.burn ? '<span class="btl-status-foe' + btlStFlash(BTL.flashFoe.burn) + '">🔥火傷 ' + BTL.eStatus.burn.dmg + "（ターン終了時に " + BTL.eStatus.burn.dmg + " ダメージ・毎ターン1ずつ鎮火）</span>" : "") + (BTL.eStatus.paralyze ? '<span class="btl-status-foe' + btlStFlash(BTL.flashFoe.paralyze) + '">⚡痺れ</span>' : "") + (BTL.eStatus.bind ? '<span class="btl-status-foe' + btlStFlash(BTL.flashFoe.bind) + '">🪢束縛 次の攻撃-' + BTL.eStatus.bind.pct + "%</span>" : "") + (BTL.eStatus.weak ? '<span class="btl-status-foe' + btlStFlash(BTL.flashFoe.weak) + '">🔮弱体 攻撃-' + BTL.eStatus.weak.pct + "%／あと" + BTL.eStatus.weak.turns + "ターン</span>" : "") + ((BTL.eStatus.charge || 0) > 0 ? '<span class="btl-status-foe' + btlStFlash(BTL.flashFoe.charge) + '">⚡帯電 ' + BTL.eStatus.charge + "（ターン終了時に放電 " + chargeDischargeDmg(BTL.eStatus.charge) + " ダメージ）</span>" : "") + (bleedTick > 0 ? '<span class="btl-status-foe' + btlStFlash(BTL.flashFoe.bleed) + '">🩸出血 ' + BTL.eStatus.bleed + "（敵の行動時に " + bleedTick + " ダメージ）</span>" : "") + ' <span class="btl-intent' + intentCls + '">' + btlIntentText(e.intent) + "</span></div>" +
-    '<div class="btl-legend"><span><span class="sw sw-hp"></span>HP</span><span><span class="sw sw-blk"></span>ブロック（通常）</span><span><span class="sw sw-blkc"></span>ブロック（持ち越し分）</span>' + (BTL.retainTurn ? '<span class="btl-carry-chip">🛡このターン終了時：ブロック全額持ち越し</span>' : (blkCarry > 0 ? '<span class="btl-carry-chip">🛡持ち越し中</span>' : "")) + "</div>" + predHtml + "</div>";
-  h += '<div class="btl-meta"><span class="btl-energy">⚡エネルギー ' + BTL.energy + "</span><span>ターン <b>" + BTL.turn + "</b></span><span>山札 <b>" + BTL.drawPile.length + "</b>枚</span><span>捨て札 <b>" + BTL.discardPile.length + "</b>枚</span><span>基礎補正：攻撃 <b>+" + BTL.atkPct + "%</b></span>" + (BTL.nextAtk > 0 ? "<span>次の攻撃 <b>+" + BTL.nextAtk + "</b>（切り札の強化）</span>" : "") + (BTL.retainTurn ? "<span>🛡このターンのブロックは<b>終了時に全額持ち越し</b>（そのターン限り）</span>" : "") + ((BTL.thorns || 0) > 0 ? "<span>🌵棘 <b>" + BTL.thorns + "</b></span>" : "") + "</div>";
+    '<div class="btl-bar-row"><span class="lbl">パーティHP ' + Math.max(0, BTL.hp) + " / " + BTL.maxHp + "</span>" + partyBar + partyBadges + "</div>" +
+    '<div class="btl-bar-row"><span class="lbl">敵HP ' + Math.max(0, e.hp) + " / " + e.maxHp + "</span>" + foeBar + foeBadges + ' <span class="btl-intent' + intentCls + '">' + btlIntentText(e.intent) + "</span></div>" +
+    '<div class="btl-legend"><span><span class="sw sw-hp"></span>HP</span><span><span class="sw sw-blk"></span>ブロック（通常）</span><span><span class="sw sw-blkc"></span>ブロック（持ち越し分）</span>' + (BTL.retainTurn ? '<span class="btl-carry-chip">🛡このターン終了時：ブロック全額持ち越し</span>' : (blkCarry > 0 ? '<span class="btl-carry-chip">🛡持ち越し中</span>' : "")) + "</div>" + predHtml + statusPopHtml + "</div>";
+  h += '<div class="btl-meta"><span class="btl-energy">⚡エネルギー ' + BTL.energy + "</span><span>ターン <b>" + BTL.turn + "</b></span><span>山札 <b>" + BTL.drawPile.length + "</b>枚</span><span>捨て札 <b>" + BTL.discardPile.length + "</b>枚</span><span>基礎補正：攻撃 <b>+" + BTL.atkPct + "%</b></span><span>デッキ <b>" + (S.dungeonRun ? S.dungeonRun.deck.length : 0) + "</b>枚</span><span>勝利報酬：運命の欠片 <b>+" + dgnBattleShards(BTL.nodeType, BTL.depth) + "</b>" + (BTL.nodeType !== "boss" ? "＋カード3択" : "") + "</span>" + (BTL.nextAtk > 0 ? "<span>次の攻撃 <b>+" + BTL.nextAtk + "</b>（切り札の強化）</span>" : "") + (BTL.retainTurn ? "<span>🛡このターンのブロックは<b>終了時に全額持ち越し</b>（そのターン限り）</span>" : "") + ((BTL.thorns || 0) > 0 ? "<span>🌵棘 <b>" + BTL.thorns + "</b></span>" : "") + "</div>";
   h += "</div>";   /* v57：btl-board（固定表示の盤面）はここまで */
   h += boardExtra;   /* v57：ODバナー／カットインは盤面の下に出す */
+  /* v62（項目10）：導入説明は初回の潜行だけ全文。以降は短文＋「詳しく見る」。
+     表示先は盤面の下の帯で、操作の邪魔をしない場所に置く */
+  (function(){
+    var deckN = S.dungeonRun ? S.dungeonRun.deck.length : 0;
+    var traitObj = null;
+    for(var dti = 0; dti < DECK_TYPES.length; dti++){ if(DECK_TYPES[dti].id === BTL.trait) traitObj = DECK_TYPES[dti]; }
+    var introText = "この戦闘は " + deckN + " 枚のデッキで戦います" + (traitObj ? "（系統：" + traitObj.name + "）" : "") + "。手札は毎ターン5枚に引き直し、エネルギーは毎ターン3まで回復します。" +
+      "りんごの札はタップで詳細を開いて「使う」か、設定の「1タップで即使用」でそのまま出せます。もこもこ・精霊・コピー体は自動で動き、行動した役者の頭上に▶チップが出ます。" +
+      "敵の「次の行動」はHPバーの横に予告されます。ブロックはダメージを先に受け止め、状態異常はバッジをタップすると説明が開きます。" +
+      (BTL.ghostRun ? "コピー体は各ターン、行動上限まで動きます。切り札ゲージが満タンになると切り札を放ちます。" : "仲間やコピー体を編成すると、ここに一緒に表示されます。") +
+      "深い層ほど敵は強くなります。ピンチの時は「休憩」ノードで回復を。";
+    if(!S.btlIntroSeen){
+      h += '<div class="btl-intro">📖 ' + introText + '<div class="btn-row"><button type="button" class="primary-btn" id="btlIntroOk">分かった（次から短く表示）</button></div></div>';
+    } else {
+      h += '<div class="btl-intro">📖 カードバトル（手札5枚／エネルギー3、仲間は自動で動きます）' + (BTL.introOpen ? "<br>" + introText : "") + ' <button type="button" class="ghost-btn" id="btlIntroToggle">' + (BTL.introOpen ? "閉じる" : "詳しく見る") + "</button></div>";
+    }
+  })();
   /* カード詳細の差し込み先：アリーナとHPバーを覆わず、手札の上に固定表示する */
   h += '<div id="btlDetailSlot"></div>';
-  if(BTL.phase === "won" && BTL.rewardChoices){
-    var runForDeck = S.dungeonRun;
-    h += '<p class="btl-choice-note"><b>カード報酬</b>：1枚選んでランのデッキに加えられます。⭐の大アルカナは強力な切り札です。カードをタップすると効果と「強化の方向」が見られます（具体的な強化数値は、強化画面で確定前に表示されます）。受け取らない場合は、代替報酬（ノイズの核 or 運命の欠片）が必ずもらえます。</p><div class="btl-reward">' +
-      BTL.rewardChoices.map(function(cid){
-        var c = cardById(cid);
-        return '<button class="btl-card ' + cardCls(c) + '" type="button" data-btl-reward="' + cid + '"><span class="csuit">' + cardKindLabel(c) + '</span><span class="cname">' + c.name + '</span><span class="ccost">コスト ' + c.cost + '</span><span class="cdesc">' + c.desc + "</span></button>";
-      }).join("") + "</div>";
-    if(BTL.altReward){
-      h += '<p class="btl-choice-note"><b>代替報酬</b>：カードの代わりに、どちらか1つを受け取ります（カードより控えめな価値です）。</p>' +
-        '<div class="btl-actions"><button class="primary-btn" type="button" data-btl-alt="core">🔹 ノイズの核 +1（カード強化材料）</button><button class="primary-btn" type="button" data-btl-alt="shards">✦ 運命の欠片 +2</button></div>';
-    } else {
-      h += '<div class="btl-actions"><button class="ghost-btn" id="btlRewardSkip" type="button">カードを受け取らない（代替報酬へ）</button>' +
-        '<button class="ghost-btn" id="btlDeckViewBtn" type="button">' + (BTL.showDeck ? "デッキを閉じる" : "現在のデッキを確認（" + (runForDeck ? runForDeck.deck.length : 0) + "枚）") + "</button></div>";
-      if(BTL.showDeck && runForDeck){
-        h += deckSortBarHtml();
-        h += '<div style="margin-top:6px;">' + sortedDeckView(runForDeck.deck, runForDeck.deckMods, runForDeck.deckDebuff).map(function(v){
-          var c2 = cardById(v.cid);
-          return '<button type="button" class="dgn-deck-chip" data-btl-deckchip="' + v.di + '">' + escapeHtml(c2 ? (cardMark(c2) + " " + cardDisplayName(v.cid, v.mod, v.deb)) : v.cid) + "</button>";
-        }).join("") + "</div>";
-      }
-    }
-  } else if(BTL.phase === "won"){
+  /* v62（項目9）：勝利報酬はこの場所では描かず、前面中央のオーバーレイで出す（この下のオーバーレイ節を参照） */
+  if(BTL.phase === "won"){
     h += '<p class="btl-choice-note"><b>勝利！</b></p>';
   } else if(BTL.phase === "lost"){
     h += '<p class="btl-choice-note"><b>パーティは力尽きた…</b></p>';
@@ -10862,26 +10979,48 @@ function renderBattle(){
         return (k > 0 ? '<span class="rc-arrow">→</span>' : "") + '<button class="btl-rec-btn" type="button" data-btl-rec="' + r.idx + '"' + (rDis ? " disabled" : "") + ">" + r.n + ". " + escapeHtml(rc ? cardDisplayName(re.id, re.mod, re.deb) : "") + "</button>";
       }).join("") + "</div>";
     }
-    h += '<div class="btl-hand-note">手札 ' + BTL.hand.length + '枚（左から エンジン系→バフ系→防御系→攻撃系 の順・グループ内は同名の札をまとめ、実効コストの安い順に並んでいます） ― ' + (S.oneTapBattle ? "1タップ使用ON：タイルをタップするとそのまま使えます（詳細は長押し）" : "タイルをタップするとカード詳細が開きます（そのまま「使う」もできます）") + '</div>' + recChipHtml + '<div class="btl-hand">' + (function(){
+    h += '<div class="btl-hand-note">手札 ' + BTL.hand.length + '枚（左から エンジン系→バフ系→防御系→攻撃系 の順・同じ札は ×N の1タイルに集約しています） ― ' + (S.oneTapBattle ? "1タップ使用ON：タイルをタップするとそのまま使えます（詳細は長押し）" : "タイルをタップするとカード詳細が開きます（そのまま「使う」もできます）") + '</div>' + recChipHtml + '<div class="btl-hand">' + (function(){
       /* 手札の並び順（v50）：表示だけカテゴリ順（エンジン→バフ→防御→攻撃、
          グループ内はカード名で同名をまとめ（強化違い含む）、実効コスト昇順、
-         同条件は引いた順）。
-         山札・捨て札の順序や BTL.hand 自体には触らない（タイルは元の位置番号で出す） */
+         同条件は引いた順）。山札・捨て札の順序や BTL.hand 自体には触らない
+         v62（項目6）：(カードID, 強化段階mod, デバフdeb) が同じ札は1タイルに集約し ×N を出す。
+         同じ名前の段階違いが4種類以上ある名前は1タイルにまとめ、「展開」オーバーレイで段階を選ぶ。
+         手札の枚数制限は設けない（無制限のまま） */
       var view = BTL.hand.map(function(entry, i){
         var cc = entry ? effCard(entry.id, entry.mod, entry.deb) : null;
         return { entry:entry, i:i, cost: cc ? cc.cost : 99, grp: btlHandGroup(cc), name: cc ? cc.name : "" };
       });
       view.sort(function(a, b){ return (a.grp - b.grp) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)) || (a.cost - b.cost) || (a.i - b.i); });
-      return view.map(function(hv){
-      var entry = hv.entry, i = hv.i;
-      var c = entry ? effCard(entry.id, entry.mod, entry.deb) : null;
-      if(!c) return "";
-      var effTxt = cardTileSummary(c);
-      var unafford = c.cost > BTL.energy || BTL.phase !== "play";
-      /* v49：エンジン札にはターン内の残り回数「あと○回」を出す（0回は薄くする） */
-      var isEng = btlIsEngineCard(c);
-      var engLeft = isEng ? btlEngineLeft(entry.id) : -1;
-      return '<button class="btl-tile ' + cardCls(c) + (unafford ? " unaffordable" : "") + (isEng && engLeft <= 0 ? " capped" : "") + (recMap[i] ? " rec" : "") + '" type="button" data-btl-card="' + i + '" aria-label="' + escapeHtml(c.name) + 'の詳細を開く"><span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(entry.id, entry.mod, entry.deb)) + '</span><span class="t-eff">' + effTxt + "</span>" + (isEng ? '<span class="t-left">あと' + engLeft + "回</span>" : "") + (recMap[i] ? '<span class="t-rec">おすすめ' + recMap[i] + "</span>" : "") + "</button>";
+      var kindsById = {};
+      view.forEach(function(v){ if(!v.entry) return; var k = (v.entry.mod || 0) + "|" + (v.entry.deb || 0); (kindsById[v.entry.id] = kindsById[v.entry.id] || {})[k] = true; });
+      var collapsed = {};
+      Object.keys(kindsById).forEach(function(cid){ if(Object.keys(kindsById[cid]).length > 3) collapsed[cid] = true; });
+      var tiles = [];
+      view.forEach(function(v){
+        if(!v.entry) return;
+        var key = collapsed[v.entry.id] ? ("all|" + v.entry.id) : (v.entry.id + "|" + (v.entry.mod || 0) + "|" + (v.entry.deb || 0));
+        var t = null;
+        for(var ti = 0; ti < tiles.length; ti++){ if(tiles[ti].key === key){ t = tiles[ti]; break; } }
+        if(!t){ t = { key:key, cid:v.entry.id, items:[] }; tiles.push(t); }
+        t.items.push(v);
+      });
+      BTL.handTileCount = tiles.length;
+      return tiles.map(function(t){
+        var hv = t.items[0], entry = hv.entry, i = hv.i;
+        var c = entry ? effCard(entry.id, entry.mod, entry.deb) : null;
+        if(!c) return "";
+        var effTxt = cardTileSummary(c);
+        var unafford = c.cost > BTL.energy || BTL.phase !== "play";
+        var isEng = btlIsEngineCard(c);
+        var engLeft = isEng ? btlEngineLeft(entry.id) : -1;
+        var recN = null;
+        t.items.forEach(function(v2){ var rn = recMap[v2.i]; if(rn != null && (recN == null || rn < recN)) recN = rn; });
+        var stackBadge = t.items.length > 1 ? '<span class="t-stack">×' + t.items.length + "</span>" : "";
+        if(collapsed[t.cid]){
+          var kinds = Object.keys(kindsById[t.cid]).length;
+          return '<button class="btl-tile ' + cardCls(c) + ' stack-all" type="button" data-btl-expand="' + t.cid + '" aria-label="' + escapeHtml(c.name) + 'の段階を選ぶ">' + stackBadge + '<span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(c.name) + '</span><span class="t-eff">段階 ' + kinds + '種・計' + t.items.length + '枚（タップで展開）</span>' + (recN != null ? '<span class="t-rec">おすすめ' + recN + "</span>" : "") + "</button>";
+        }
+        return '<button class="btl-tile ' + cardCls(c) + (unafford ? " unaffordable" : "") + (isEng && engLeft <= 0 ? " capped" : "") + (recN != null ? " rec" : "") + '" type="button" data-btl-card="' + i + '" aria-label="' + escapeHtml(c.name) + 'の詳細を開く">' + stackBadge + '<span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(entry.id, entry.mod, entry.deb)) + '</span><span class="t-eff">' + effTxt + "</span>" + (isEng ? '<span class="t-left">あと' + engLeft + "回</span>" : "") + (recN != null ? '<span class="t-rec">おすすめ' + recN + "</span>" : "") + "</button>";
       }).join("");
     })() + "</div>";
     h += '<div class="btl-actions"><button class="primary-btn" id="btlEndBtn" type="button"' + (BTL.phase !== "play" || BTL.auto ? " disabled" : "") + ">ターン終了（仲間と敵が動きます）</button></div>";
@@ -10894,9 +11033,69 @@ function renderBattle(){
     ? "同行中の電子コピー体は、自分のデッキと判断で自動でカードを出して戦います（判断理由は戦闘ログに出ます）。ゲージが満タンになると切り札を切ります。コピー体同行中も、雷の魔導士側のオート戦闘が使えます（v61解禁）。仲間の行動は戦闘ログに必ず1行出ます。カードを出すと、対応する技のモーションと効果音が再生されます（演出の速さはこの画面の切替でも、設定でも変更できます）。"
     : "役割：りんご＝カード、もこもこ＝援護、精霊・蒼＝防御寄り、精霊・紅＝攻撃寄り。仲間は自動で動きます：もこもこ（小攻撃／回復）、精霊・蒼（小攻撃＋隔ターンでブロック、開始時ブロック+4）、精霊・紅（毎ターン攻撃、味方の自動攻撃+1）。仲間は1人ずつ順番に大きく動くので、誰が何をしたかモーションで分かります。サポートの行動は戦闘ログに必ず1行出ます。カードを出すと、対応する技のモーションと効果音が再生されます（演出の速さはこの画面の切替でも、設定でも変更できます）。") + "</p>";
   h += "</div>";
+  /* v62（項目9）：勝利報酬は前面中央のオーバーレイで出す（盤面の下に埋もれさせない）。
+     各カードは「選ぶ」で1タップ確定。効果の詳細は「詳細」ボタン（任意）に分離し、確定の主導線にしない。
+     表示中は pumpToast がトーストを遅延するので、報酬が覆われることはない */
+  if(BTL.phase === "won" && BTL.rewardChoices){
+    var runForDeck = S.dungeonRun;
+    var rwHtml = '<div class="btl-warn-overlay"><div class="modal btl-reward-modal" role="dialog" aria-modal="true" aria-label="カード報酬">' +
+      "<h2>🎁 カード報酬</h2>" +
+      '<p class="note">1枚選んでランのデッキに加えられます。「選ぶ」で即確定（確認画面は挟みません）。⭐の大アルカナは強力な切り札です。効果の確認は「詳細」から。受け取らない場合は代替報酬（ノイズの核 or 運命の欠片）が必ずもらえます。</p>' +
+      '<div class="btl-reward">' + BTL.rewardChoices.map(function(cid){
+        var c = cardById(cid);
+        if(!c) return "";
+        return '<div class="btl-card ' + cardCls(c) + '"><span class="csuit">' + cardKindLabel(c) + '</span><span class="cname">' + c.name + '</span><span class="ccost">コスト ' + c.cost + '</span><span class="cdesc">' + c.desc + '</span>' +
+          '<span class="btl-reward-foot"><button type="button" class="primary-btn" data-btl-reward-pick="' + cid + '">選ぶ</button><button type="button" class="ghost-btn" data-btl-reward="' + cid + '">詳細</button></span></div>';
+      }).join("") + "</div>";
+    if(BTL.altReward){
+      rwHtml += '<p class="btl-choice-note"><b>代替報酬</b>：カードの代わりに、どちらか1つを受け取ります（カードより控えめな価値です）。</p>' +
+        '<div class="btl-actions"><button class="primary-btn" type="button" data-btl-alt="core">🔹 ノイズの核 +1（カード強化材料）</button><button class="primary-btn" type="button" data-btl-alt="shards">✦ 運命の欠片 +2</button></div>';
+    } else {
+      rwHtml += '<div class="btl-actions"><button class="ghost-btn" id="btlRewardSkip" type="button">カードを受け取らない（代替報酬へ）</button>' +
+        '<button class="ghost-btn" id="btlDeckViewBtn" type="button">' + (BTL.showDeck ? "デッキを閉じる" : "現在のデッキを確認（" + (runForDeck ? runForDeck.deck.length : 0) + "枚）") + "</button></div>";
+      if(BTL.showDeck && runForDeck){
+        rwHtml += deckSortBarHtml();
+        rwHtml += '<div style="margin-top:6px;">' + sortedDeckView(runForDeck.deck, runForDeck.deckMods, runForDeck.deckDebuff).map(function(v){
+          var c2 = cardById(v.cid);
+          return '<button type="button" class="dgn-deck-chip" data-btl-deckchip="' + v.di + '">' + escapeHtml(c2 ? (cardMark(c2) + " " + cardDisplayName(v.cid, v.mod, v.deb)) : v.cid) + "</button>";
+        }).join("") + "</div>";
+      }
+    }
+    rwHtml += "</div></div>";
+    h += rwHtml;
+  }
+  /* v62（項目6）：段階が4種類以上ある名前の「展開」オーバーレイ（画面内に収まる。選んだら閉じる） */
+  if(BTL.handExpand){
+    var exGroups = [];
+    BTL.hand.forEach(function(en, i){
+      if(!en || en.id !== BTL.handExpand) return;
+      var k = (en.mod || 0) + "|" + (en.deb || 0);
+      var g = null;
+      for(var gi2 = 0; gi2 < exGroups.length; gi2++){ if(exGroups[gi2].k === k){ g = exGroups[gi2]; break; } }
+      if(!g){ g = { k:k, items:[] }; exGroups.push(g); }
+      g.items.push({ en:en, i:i });
+    });
+    if(!exGroups.length){ BTL.handExpand = null; }
+    else {
+      var exCard = cardById(BTL.handExpand);
+      h += '<div class="btl-warn-overlay"><div class="modal btl-reward-modal" role="dialog" aria-modal="true" aria-label="カードの段階を選ぶ">' +
+        "<h2>" + escapeHtml(exCard ? (cardMark(exCard) + " " + exCard.name) : BTL.handExpand) + "（段階を選ぶ）</h2>" +
+        '<p class="note">強化の段階が違う札が ' + exGroups.length + ' 種あります。使う段階のタイルを選んでください（選ぶとこの表示は閉じます）。</p>' +
+        '<div class="btl-expand-list">' + exGroups.map(function(g){
+          var en0 = g.items[0].en, c0 = effCard(en0.id, en0.mod, en0.deb);
+          if(!c0) return "";
+          var playable0 = BTL.phase === "play" && !BTL.auto && c0.cost <= BTL.energy;
+          return '<button type="button" class="btl-tile ' + cardCls(c0) + (playable0 ? "" : " unaffordable") + '" data-btl-variant="' + g.items[0].i + '">' +
+            (g.items.length > 1 ? '<span class="t-stack">×' + g.items.length + "</span>" : "") +
+            '<span class="t-cost">' + c0.cost + '</span><span class="t-mark">' + cardMark(c0) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(en0.id, en0.mod, en0.deb)) + '</span><span class="t-eff">' + cardTileSummary(c0) + "</span></button>";
+        }).join("") + "</div>" +
+        '<div class="btn-row" style="justify-content:center;"><button type="button" class="ghost-btn" id="btlExpandClose">やめる</button></div>' +
+        "</div></div>";
+    }
+  }
   /* オート危険警告（もこもこのナビ警告）：オートを止めて、手動に切り替えるか聞く */
   if(BTL.warnPopup){
-    h += '<div class="btl-warn-overlay"><div class="modal" role="alertdialog" aria-modal="true" aria-label="オート戦闘の危険警告"><h2>🐦 もこもこのナビ警告</h2><p class="btl-warn-reason">' + escapeHtml(BTL.warnPopup) + '</p><p class="note">オートを止めました。どうしますか？</p><div class="btn-row" style="justify-content:center;"><button class="primary-btn" id="btlWarnManual" type="button">手動で戦う</button><button class="ghost-btn" id="btlWarnAuto" type="button">このままオートを続ける</button></div></div></div>';
+    h += '<div class="btl-warn-overlay"><div class="modal" role="alertdialog" aria-modal="true" aria-label="オート戦闘の危険警告"><h2>🐦 もこもこのナビ警告</h2><p class="btl-warn-reason">' + escapeHtml(BTL.warnPopup) + '</p><p class="note">オートを止めました。どうしますか？</p><label class=\"btl-warn-navi\"><input type=\"checkbox\" id=\"btlWarnNoMore\"> 今後この警告を出さない</label><div class="btn-row" style="justify-content:center;"><button class="primary-btn" id="btlWarnManual" type="button">手動で戦う</button><button class="ghost-btn" id="btlWarnAuto" type="button">このままオートを続ける</button></div></div></div>';
   }
   /* v61：戦闘オプション（戦闘を離れずに、その場で切り替える。保存先は設定タブと共通） */
   if(BTL.optOpen){
@@ -11038,6 +11237,48 @@ function renderBattle(){
       var cid = b.getAttribute("data-btl-reward");
       openCardDetail({ type:"reward", cid:cid, mod:0, card:cardById(cid) });
     });
+  });
+  /* v62（項目9）：報酬カードの「選ぶ」は1タップでそのまま確定する */
+  root.querySelectorAll("[data-btl-reward-pick]").forEach(function(b){
+    b.addEventListener("click", function(){ btlCommitVictory(b.getAttribute("data-btl-reward-pick")); });
+  });
+  /* v62（項目1）：状態バッジのタップで詳細の帯を開閉する */
+  root.querySelectorAll("[data-btl-status]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-btl-status");
+      BTL.statusDetailKey = (BTL.statusDetailKey === k) ? null : k;
+      renderBattle();
+    });
+  });
+  var sbc = $("btlStatusClose");
+  if(sbc) sbc.addEventListener("click", function(){ if(BTL){ BTL.statusDetailKey = null; renderBattle(); } });
+  /* v62（項目6）：まとめタイルの展開と、段階の選択 */
+  root.querySelectorAll("[data-btl-expand]").forEach(function(b){
+    b.addEventListener("click", function(){ if(BTL){ BTL.handExpand = b.getAttribute("data-btl-expand"); renderBattle(); } });
+  });
+  root.querySelectorAll("[data-btl-variant]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var idx = Number(b.getAttribute("data-btl-variant"));
+      if(BTL) BTL.handExpand = null;
+      btlActivateHandIdx(idx);
+    });
+  });
+  var exc = $("btlExpandClose");
+  if(exc) exc.addEventListener("click", function(){ if(BTL){ BTL.handExpand = null; renderBattle(); } });
+  /* v62（項目10）：導入説明の確認／開閉 */
+  var iok = $("btlIntroOk");
+  if(iok) iok.addEventListener("click", function(){ S.btlIntroSeen = true; saveGame(true); renderBattle(); });
+  var itg = $("btlIntroToggle");
+  if(itg) itg.addEventListener("click", function(){ if(BTL){ BTL.introOpen = !BTL.introOpen; renderBattle(); } });
+  /* v62（項目11）：警告の「今後この警告を出さない」→ naviWarn を OFF にし、設定・戦闘オプションと連動させる */
+  var wnm = $("btlWarnNoMore");
+  if(wnm) wnm.addEventListener("change", function(){
+    if(wnm.checked){
+      S.naviWarn = false;
+      lastBattleAutoSync = null;
+      syncBattleAutoControl();
+      saveGame(true);
+    }
   });
   var sk = $("btlRewardSkip");
   if(sk) sk.addEventListener("click", function(){ if(BTL){ BTL.altReward = true; renderBattle(); } });
@@ -12201,7 +12442,7 @@ document.addEventListener("visibilitychange", function(){
 
 /* ---------- 起動 ---------- */
 /* バッチ4：アプリのバージョン（更新時の案内判定に使う） */
-var APP_VERSION = 15;
+var APP_VERSION = 16;
 var VERSION_KEY = "ringo_idle_app_version";
 var loadResult = loadGame();
 buyMode = S.buyMode;
