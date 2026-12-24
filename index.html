@@ -1209,6 +1209,8 @@
          プレビューは下部の固定パネルに置く。プレビューで画面の高さ・スクロール位置は
          変わらない。パネル内部にスクロールバーは持たない（流れるのは層全体だけ） */
       .dgn-pick-overlay{ position:fixed; inset:0; z-index:110; overflow-y:auto; background:rgba(5,8,24,.55); padding:18px 12px 330px; }
+      /* v65（案C）：下余白 330px は初期値。実際の値は描画のたびに、固定パネル
+         （.dgn-pick-foot）の実高さ＋18px へ JS で連動させる */
       .dgn-pick-inner{ max-width:1180px; margin:0 auto; background:linear-gradient(180deg,#101c42,#0a1230); border:1px solid #2c3d78; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.6); padding:16px 14px; }
       .dgn-pick-grid{ display:flex; flex-wrap:wrap; gap:20px 8px; margin-top:10px; background:rgba(255,255,255,.04); border:1px solid #2c3d78; border-radius:12px; padding:16px 10px 18px; }
       .dgn-pick-grid .btl-tile .t-state{ position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); background:#31437f; color:#dfe7ff; font-size:.56rem; font-weight:800; padding:1px 6px; border-radius:999px; white-space:nowrap; z-index:6; }
@@ -1216,6 +1218,13 @@
       .dgn-pick-foot{ position:fixed; left:0; right:0; bottom:0; z-index:120; background:rgba(9,14,36,.97); border-top:1.5px solid var(--gold); box-shadow:0 -10px 30px rgba(0,0,0,.5); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
       .dgn-pick-foot-inner{ max-width:1180px; margin:0 auto; }
       .dgn-pick-foot .dgn-confirm{ margin-top:0; }
+      /* v65：ノード選択画面（休憩・整理・ギャンブル・イベント・踏破の選択）は
+         v62 形の backdrop＋中央固定ポップアップに戻す（背後の画面は動かさない）。
+         札選びオーバーレイ（z-index 110／固定パネル 120）より下に置く */
+      .dgn-pop-backdrop{ position:fixed; inset:0; z-index:100; background:rgba(5,8,24,.55); }
+      .dgn-panel-pop{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:105; width:min(700px,94vw); max-height:88vh; overflow-y:auto; margin-top:0 !important; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+      .dgn-panel-pop details.dgn-more{ margin-top:8px; }
+      .dgn-panel-pop details.dgn-more > summary{ cursor:pointer; font-size:.86rem; font-weight:700; color:var(--gold); }
       .btl-reward-modal h2{ margin:0 0 6px; font-size:1.08rem; }
       .btl-reward-modal .note{ line-height:1.55; }
       .btl-reward-modal .btl-card{ cursor:default; min-height:0; padding:7px 9px; gap:2px; }
@@ -6411,7 +6420,7 @@ document.querySelectorAll("[data-contact-cat]").forEach(function(b){
 var cmb61 = $("contactMailBtn");
 if(cmb61) cmb61.addEventListener("click", function(){
   var subject = "【放置ゲーム 雷の魔導士りんご】" + contactCat61;
-  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v64（APP_VERSION 18）\n\n内容：\n（ここに書いてください）" +
+  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v65（APP_VERSION 19）\n\n内容：\n（ここに書いてください）" +
     (contactCat61 === "不具合の報告" ? "\n\n※ 不具合の報告では、セーブファイルがあると助かります。設定タブの「セーブの書き出し」→「ファイルに保存」で出した .txt ファイルを、このメールに添付してください。" : "");
   location.href = "mailto:mokomoko-py@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
@@ -8644,17 +8653,10 @@ function dgnEnterNode(id){
   }
   saveGame(true);
   render();
-  /* 進入結果のパネル（休憩・イベント等）はマップの下に出るため、画面の外にあると
-     「タップしても何も起きない」ように見える。宝箱（その場で結果が見える）と同じ
-     感覚に寄せるため、操作が要るパネルは画面内へ寄せる。戦闘ノードは即戦闘に
-     なったので対象外。宝箱は従来どおりマップ上で完結させる。 */
-  if(node.type !== "chest" && run.state !== "battle" && typeof dgnScreenOpen !== "undefined" && dgnScreenOpen){
-    var pn = $("dgnPanel");
-    if(pn && pn.scrollIntoView){
-      try{ pn.scrollIntoView({ block:"nearest", behavior:"smooth" }); }
-      catch(e){ try{ pn.scrollIntoView(); }catch(e2){} }
-    }
-  }
+  /* v65：進入結果のパネル（休憩・整理・ギャンブル・イベント・踏破の選択）は
+     マップの上のポップアップで開くため、スクロールで寄せる処理は不要になった
+     （v62 で実測 0px が証明済みの形）。v60 由来の scrollIntoView はここで撤去した。
+     宝箱は従来どおりマップ上で完結させる */
 }
 /* ---------- 休憩3択／整理／ギャンブル強化（戦闘バッチ） ---------- */
 function dgnFinishNodeState(run, logMsg){
@@ -12328,12 +12330,15 @@ function openDungeonScreen(){
   if(sc) sc.hidden = false;
   lastDungeonSig = null;
   renderDungeon();
-  /* v63（強制スクロールなし）：潜入中は操作対象（マップ／選択パネル）が開いた時点で
-     見える位置まで画面側を寄せる（バーは sticky で常時表示される） */
+  /* v65（項目3の判断）：開く操作に付随する初期位置決めとして、マップ先頭へ
+     そろえる。開いた瞬間に一度だけ・無アニメーションで決まる位置であり、
+     プレイ中の操作へ割り込む移動ではないため、進入スクロール（撤去済み）とは
+     別扱いにする。対象はマップに統一した：選択パネルは v65 で固定ポップアップに
+     なり画面内の要素ではないので、パネルへ寄せる処理はここでも撤去した */
   if(sc){
     var drun3 = S.dungeonRun;
     var tgt3 = null;
-    if(drun3 && !drun3.finished) tgt3 = (drun3.state === "move") ? (sc.querySelector("[data-dgn-node]") || sc.querySelector(".dgn-map-wrap")) : sc.querySelector("#dgnPanel");
+    if(drun3 && !drun3.finished) tgt3 = sc.querySelector("[data-dgn-node]") || sc.querySelector(".dgn-map-wrap");
     if(tgt3){
       var sr3 = sc.getBoundingClientRect(), tr3 = tgt3.getBoundingClientRect();
       sc.scrollTop = Math.max(0, sc.scrollTop + (tr3.top - sr3.top) - 62);
@@ -12796,7 +12801,13 @@ function renderDungeon(){
       '<p class="note" style="margin:6px 0 0;">カードの印：⭐大アルカナ（切り札）／🔥ワンド（攻撃）／💧カップ（回復・防御）／⚔ソード（速攻・ドロー）／🪙ペンタクル（防御・獲得）｜系統：⚡雷撃／🗡斬撃／✊体術／🔮術式｜属性：🔥炎／💧水／🌪風／🪙土／⚡雷／無／🔮術</p></div>';
     h += '<div class="dgn-map-wrap">' + dgnMapSvg(run) + "</div>";
     /* ノード処理パネル */
-    h += '<div class="auto-box" id="dgnPanel" style="margin-top:12px;">';
+    /* v65：選択系の状態（休憩・整理・ギャンブル・イベント・踏破の選択）は
+       v62 形のポップアップ（backdrop＋中央固定）で開き、背後の画面は動かさない。
+       戦闘は即戦闘でパネル自体が無いので対象外。移動中（move）の案内と
+       戦闘中の注記は従来どおりページ内フローに置く */
+    var panelPop = ["rest","tidy","gamble","event","depthChoice"].indexOf(run.state) >= 0;
+    if(panelPop) h += '<div class="dgn-pop-backdrop"></div>';
+    h += '<div class="auto-box' + (panelPop ? " dgn-panel-pop" : "") + '" id="dgnPanel" style="margin-top:12px;">';
     if(run.state === "battle"){
       /* v63（項目1）：戦闘はノードタップで即開始され、前面の戦闘画面で進行する。
          開始前パネル（長い導入文＋手動／オートの選択ボタン）は廃止したため、
@@ -12814,7 +12825,8 @@ function renderDungeon(){
         (lastBattleLog ? '<div class="btn-row" style="margin-top:10px;"><button class="ghost-btn" id="dgnLastLogBtn2" type="button">📜 前回の戦闘ログ（' + escapeHtml(lastBattleLog.title) + '）</button></div>' : "");
     } else if(run.state === "rest"){
       h += "<h3 style=\"margin:0 0 6px;\">🌿 休憩所 ― 過ごし方を1つ選ぶ</h3>" +
-        '<p class="note">①HP回復（最大HPの30%＋レリック補正）／②このラン中だけエネルギー最大値+1（重ね可）／③カード強化（そのカードの長所が伸びます：コスト2以上はコスト-1のみ、コスト0〜1は看板の数値+3。強化はこのランの中だけ有効で、名前に「+」が付きます）。カード強化にはカード強化材料「ノイズの核」が1つ必要です（所持 ' + (S.noiseCores || 0) + '。強化強敵・エリート・ボスの撃破や、報酬の受け取り見送りで手に入ります）。ギャンブル強化済みのカードには休憩の強化を重ねて二段（++）まで育てられます。カード強化は2段式です：カードを選ぶと強化後のプレビューが出るので、内容を確認してから確定してください（選んだだけでは強化されません）。</p>' +
+        '<p class="note">①HP回復（最大HPの30%＋レリック補正）／②エネルギー最大値+1（このラン中・重ね可）／③カード強化（材料「ノイズの核」1つ・所持 ' + (S.noiseCores || 0) + '）。③は2段式です：カードを選ぶと強化後のプレビューが出るので、内容を確認してから確定してください（選んだだけでは強化されません）。</p>' +
+        '<details class="dgn-more"><summary>③カード強化の詳しいルール</summary><p class="note" style="margin-top:6px;">そのカードの長所が伸びます：コスト2以上はコスト-1のみ、コスト0〜1は看板の数値+3。強化はこのランの中だけ有効で、名前に「+」が付きます。ノイズの核は強化強敵・エリート・ボスの撃破や、報酬の受け取り見送りで手に入ります。ギャンブル強化済みのカードには休憩の強化を重ねて二段（++）まで育てられます。</p></details>' +
         '<div class="dgn-choice-row">' +
         '<button class="primary-btn" id="dgnRestHeal" type="button">🌿 HPを回復する</button>' +
         '<button class="ghost-btn" id="dgnRestEnergy" type="button">⚡ エネルギー最大値+1（このラン中）</button></div>' +
@@ -12828,7 +12840,8 @@ function renderDungeon(){
         '<p class="note" style="margin:6px 0 0;">カードを選ぶ画面が開いています。</p>';
     } else if(run.state === "gamble"){
       h += "<h3 style=\"margin:0 0 6px;\">🎲 ギャンブル強化 ― 成功率60%</h3>" +
-        '<p class="note">好きなカード1枚を選びます。成功（60%）で大きな強化（コスト0〜1は看板の数値+6、コスト2以上はコスト-1＋看板の数値+3の両取り。数値のない札はエネルギー+1などの大当たり）、失敗でデバフ（看板の数値-2／最低1、数値のない札はコスト+1）が付きます。休憩で強化済みのカードにも重ねられ、二段（++）まで育てられます。失敗のデバフは二段目への挑戦でも付きうるのでご注意を（育てた強化段そのものは壊れません）。どちらもこのランの中だけ有効です。休憩と同じく2段式です：カードを選ぶと成功時・失敗時の両方のプレビューが出るので、確認してから確定してください。参加は任意で、「やめておく」も選べます。</p>' +
+        '<p class="note">好きなカード1枚の運試しです。成功（60%）で大きな強化、失敗でデバフが付きます。どちらもこのランの中だけ有効です。休憩と同じく2段式です：カードを選ぶと成功時・失敗時の両方のプレビューが出るので、確認してから確定してください。参加は任意で、「やめておく」も選べます。</p>' +
+        '<details class="dgn-more"><summary>成功・失敗の詳しい中身</summary><p class="note" style="margin-top:6px;">成功：コスト0〜1は看板の数値+6、コスト2以上はコスト-1＋看板の数値+3の両取り。数値のない札はエネルギー+1などの大当たり。失敗：デバフ（看板の数値-2／最低1、数値のない札はコスト+1）。休憩で強化済みのカードにも重ねられ、二段（++）まで育てられます。失敗のデバフは二段目への挑戦でも付きうるのでご注意を（育てた強化段そのものは壊れません）。</p></details>' +
         '<p class="note" style="margin:6px 0 0;">カードを選ぶ画面が開いています。</p>';
     } else if(run.state === "event"){
       var ev = dgnEventById(run.eventId);
@@ -12851,7 +12864,14 @@ function renderDungeon(){
       h += '<div class="btn-row" style="margin-top:12px;"><button class="ghost-btn" id="dgnAbandon" type="button">ダンジョンから帰還する</button></div>';
     }
     if(run.log && run.log.length){
-      h += '<div class="dgn-log" style="margin-top:8px;">' + run.log.slice(0, 8).map(function(x){ return "<div>" + escapeHtml(x) + "</div>"; }).join("") + "</div>";
+      var logHtml65 = run.log.slice(0, 8).map(function(x){ return "<div>" + escapeHtml(x) + "</div>"; }).join("");
+      if(panelPop){
+        /* v65：ポップアップ内では高さに収めるため、ログは折りたたんで置く
+           （中身と件数はフロー表示と同じ。開けばその場で読める） */
+        h += '<details class="dgn-more"><summary>📜 潜入ログ（直近' + Math.min(8, run.log.length) + '件）</summary><div class="dgn-log" style="margin-top:6px;">' + logHtml65 + "</div></details>";
+      } else {
+        h += '<div class="dgn-log" style="margin-top:8px;">' + logHtml65 + "</div>";
+      }
     }
     h += "</div>";
   }
@@ -12872,6 +12892,14 @@ function renderDungeon(){
   /* v55：署名は描画が成功した後にだけ確定させる（描画中の例外で空白が固定化しないように） */
   lastDungeonSig = sig;
   if(scEl && dgnScreenOpen) scEl.scrollTop = prevTop;
+  /* v65（案C）：札選びオーバーレイの下余白を、固定パネル（プレビュー）の
+     実高さに連動させる。プレビューでパネルが伸びても（119px→374px）最下段の
+     タイルがパネル裏に隠れず、未選択時は無駄な余白が縮む */
+  var pickElPad = document.getElementById("dgnPickOverlay");
+  if(pickElPad){
+    var footPad = pickElPad.querySelector(".dgn-pick-foot");
+    if(footPad) pickElPad.style.paddingBottom = (footPad.offsetHeight + 18) + "px";
+  }
   var pickElNow = document.getElementById("dgnPickOverlay");
   if(pickElNow) pickElNow.scrollTop = prevPickTop;
   var st = $("dgnStart");
@@ -13176,7 +13204,7 @@ document.addEventListener("visibilitychange", function(){
 
 /* ---------- 起動 ---------- */
 /* バッチ4：アプリのバージョン（更新時の案内判定に使う） */
-var APP_VERSION = 18;
+var APP_VERSION = 19;
 var VERSION_KEY = "ringo_idle_app_version";
 var loadResult = loadGame();
 buyMode = S.buyMode;
