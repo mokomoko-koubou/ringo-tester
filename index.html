@@ -6420,7 +6420,7 @@ document.querySelectorAll("[data-contact-cat]").forEach(function(b){
 var cmb61 = $("contactMailBtn");
 if(cmb61) cmb61.addEventListener("click", function(){
   var subject = "【放置ゲーム 雷の魔導士りんご】" + contactCat61;
-  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v65（APP_VERSION 19）\n\n内容：\n（ここに書いてください）" +
+  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v66（APP_VERSION 20）\n\n内容：\n（ここに書いてください）" +
     (contactCat61 === "不具合の報告" ? "\n\n※ 不具合の報告では、セーブファイルがあると助かります。設定タブの「セーブの書き出し」→「ファイルに保存」で出した .txt ファイルを、このメールに添付してください。" : "");
   location.href = "mailto:mokomoko-py@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
@@ -13141,7 +13141,15 @@ var mokoVisAcc = 0;
 var autoAcc = 0;
 setInterval(function(){
   var now = Date.now();
-  var dt = Math.min(5, (now - lastTick) / 1000);
+  /* v66：生産の時間計算は「前回処理時刻からの実経過（壁時計）」基準。
+     旧仕様は dt を5秒で頭打ちにしていたため、裏タブや最小化でタイマーが
+     間引かれると、その間の生産がこぼれていた。実経過ぶんをそのまま
+     進めることで、裏・最小化でも前面と同じ速さで貯まる。
+     頭打ちは fx タイマーと同じ1回最大1時間（時計の巻き戻し・異常な
+     跳びへの備え）。閉じていた時間は従来どおり起動時のオフライン計算
+     だけが扱い（lastTime は保存のたびに更新される）、ここでは扱わない
+     ＝二重取りにはならない。 */
+  var dt = Math.max(0, Math.min(3600, (now - lastTick) / 1000));
   lastTick = now;
   /* v61：捕獲器の燃料と時間制アイテムの効果は「開いている間だけ」減る。
      実経過で残り時間を減らし（時計の巻き戻し等に備え1回最大1時間で頭打ち）、
@@ -13159,7 +13167,10 @@ setInterval(function(){
   mokoAcc += dt;
   var iv = mokoInterval();
   var guard = 0;
-  while(mokoAcc >= iv && guard < 40){
+  /* v66：裏で間引かれたぶんの蓄積も全て処理する（上限は暴走防止の安全弁。
+     1回40回の旧上限のままだと、壁時計基準になった蓄積を捌き切れず
+     もこもこの自動タップだけが裏で遅れてしまう） */
+  while(mokoAcc >= iv && guard < 100000){
     mokoAcc -= iv; guard++;
     doMokoTap();
   }
@@ -13204,7 +13215,7 @@ document.addEventListener("visibilitychange", function(){
 
 /* ---------- 起動 ---------- */
 /* バッチ4：アプリのバージョン（更新時の案内判定に使う） */
-var APP_VERSION = 19;
+var APP_VERSION = 20;
 var VERSION_KEY = "ringo_idle_app_version";
 var loadResult = loadGame();
 buyMode = S.buyMode;
