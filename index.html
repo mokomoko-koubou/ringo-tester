@@ -1197,7 +1197,25 @@
       .btl-status-pop button{ flex:0 0 auto; }
       /* 項目7：勝利報酬は前面中央のオーバーレイで出す */
       .btl-reward-modal{ width:min(700px,94vw); }
-      .btl-reward-modal.deck-open{ max-height:92vh; overflow-y:auto; }
+      /* v64：報酬の「現在のデッキを確認」はモーダル内の差し替えをやめ、全画面オーバーレイで出す */
+      .btl-deck-overlay{ position:fixed; inset:0; z-index:85; overflow-y:auto; background:linear-gradient(180deg,#0d1838,#070d24); padding:14px 12px 40px; }
+      .btl-deck-inner{ max-width:1180px; margin:0 auto; }
+      .btl-deck-head{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; }
+      .btl-deck-head h2{ margin:0; font-size:1.15rem; color:#ffe9a8; }
+      .btl-deck-grid{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; background:rgba(255,255,255,.04); border:1px solid #2c3d78; border-radius:12px; padding:16px 10px 12px; }
+      /* v64：札選び画面（ギャンブル強化／整理／休憩のカード強化）は、v62の
+         ポップアップ完結形（A2：暗い backdrop の上にパネルを重ね、その中で完結する形）を
+         正本にする。戦闘の手札と同じ一覧の形（90pxタイル・系統順・同名まとめ）で出し、
+         プレビューは下部の固定パネルに置く。プレビューで画面の高さ・スクロール位置は
+         変わらない。パネル内部にスクロールバーは持たない（流れるのは層全体だけ） */
+      .dgn-pick-overlay{ position:fixed; inset:0; z-index:110; overflow-y:auto; background:rgba(5,8,24,.55); padding:18px 12px 330px; }
+      .dgn-pick-inner{ max-width:1180px; margin:0 auto; background:linear-gradient(180deg,#101c42,#0a1230); border:1px solid #2c3d78; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.6); padding:16px 14px; }
+      .dgn-pick-grid{ display:flex; flex-wrap:wrap; gap:20px 8px; margin-top:10px; background:rgba(255,255,255,.04); border:1px solid #2c3d78; border-radius:12px; padding:16px 10px 18px; }
+      .dgn-pick-grid .btl-tile .t-state{ position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); background:#31437f; color:#dfe7ff; font-size:.56rem; font-weight:800; padding:1px 6px; border-radius:999px; white-space:nowrap; z-index:6; }
+      .dgn-pick-grid .btl-tile .t-state.bad{ background:#7a2d20; color:#ffd9cf; }
+      .dgn-pick-foot{ position:fixed; left:0; right:0; bottom:0; z-index:120; background:rgba(9,14,36,.97); border-top:1.5px solid var(--gold); box-shadow:0 -10px 30px rgba(0,0,0,.5); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+      .dgn-pick-foot-inner{ max-width:1180px; margin:0 auto; }
+      .dgn-pick-foot .dgn-confirm{ margin-top:0; }
       .btl-reward-modal h2{ margin:0 0 6px; font-size:1.08rem; }
       .btl-reward-modal .note{ line-height:1.55; }
       .btl-reward-modal .btl-card{ cursor:default; min-height:0; padding:7px 9px; gap:2px; }
@@ -3056,7 +3074,7 @@ function defaultState(){
     battleAutoRemember:true,
     battleAutoLast:false,
     naviWarn:true,   /* v61：オート戦闘のナビ警告（もこもこの危険警告）のON/OFF。既定ON */
-    btlIntroSeen:false,   /* v63：戦闘の導入説明を全文で見たか（初回の潜行だけ全文表示にする） */
+    btlIntroSeen:false,   /* v64：互換のため残置（導入ポップアップは撤去済みで未使用） */
     /* カード＋ノード便の新フィールド（旧セーブは初期値で移行）：
        noiseCores＝カード強化材料「ノイズの核」の所持数（恒常在庫。休憩のカード強化で消費）
        cardsSeen＝カード図鑑の発見記録（カードID→true）
@@ -6393,7 +6411,7 @@ document.querySelectorAll("[data-contact-cat]").forEach(function(b){
 var cmb61 = $("contactMailBtn");
 if(cmb61) cmb61.addEventListener("click", function(){
   var subject = "【放置ゲーム 雷の魔導士りんご】" + contactCat61;
-  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v63（APP_VERSION 17）\n\n内容：\n（ここに書いてください）" +
+  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v64（APP_VERSION 18）\n\n内容：\n（ここに書いてください）" +
     (contactCat61 === "不具合の報告" ? "\n\n※ 不具合の報告では、セーブファイルがあると助かります。設定タブの「セーブの書き出し」→「ファイルに保存」で出した .txt ファイルを、このメールに添付してください。" : "");
   location.href = "mailto:mokomoko-py@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
@@ -8312,6 +8330,9 @@ var dgnUpSel = null;
    強化と同じく「選ぶ→プレビューで確認→確定」の2段式にする。デバフ解除も同じマスで選べる */
 var dgnTidySel = null;
 var dgnTidyMode = "delete";
+/* v64：休憩の札選びオーバーレイを開いているか（メモリ上のみでセーブしない）。
+   ギャンブル強化／整理のオーバーレイはノードの状態から直接出す */
+var dgnPickOpen = false;
 /* ノードのタップ判定は再描画で消えない親要素への click 委譲で一元管理する（dgnInitNodeTap 参照）。
    lastId/lastT：直近に処理したタップ（ダブルタップ判定用、窓は900ms）。 */
 var dgnTap = { lastId:null, lastT:0 };
@@ -8668,10 +8689,8 @@ function dgnSelectUpgrade(mode, idx){
   dgnUpSel = { mode:mode, idx:idx };
   lastDungeonSig = null;
   renderDungeon();
-  var pv = $("dgnUpPreview");
-  if(pv && pv.scrollIntoView){
-    try{ pv.scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){ try{ pv.scrollIntoView(); }catch(e2){} }
-  }
+  /* v64：プレビューは札選びオーバーレイ下部の固定パネルに出るため、画面を
+     スクロールさせる必要はない（位置が勝手に動かない形にする） */
 }
 /* 強化の2段化：選択を取り消す（ノード自体はそのまま残る） */
 function dgnCancelUpgrade(){
@@ -8717,6 +8736,77 @@ function dgnUpgradePreviewHtml(){
     '<div class="dgn-choice-row"><button class="primary-btn" id="dgnUpConfirm" type="button">' +
     (dgnUpSel.mode === "rest" ? "このカードを強化する" : "このカードでギャンブルする（成功率60%）") +
     '</button><button class="ghost-btn" id="dgnUpCancel" type="button">選び直す</button></div></div>';
+}
+/* v64：札選び・デッキ確認の一覧は、利用者の並び替え設定に左右されず、常に
+   戦闘の手札と同じ並び（系統順→同名まとめ→実効コスト昇順）で出す */
+function stdDeckView(deck, mods, debs){
+  var view = sortedDeckView(deck, mods, debs);
+  view.sort(function(a, b){ return (a.grp - b.grp) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)) || (a.cost - b.cost) || (a.di - b.di); });
+  return view;
+}
+/* v64：札選びタイル（戦闘の手札と同じ形・90px）。状態（デバフ中／強化済み／
+   二段目にできます）は下部の小バッジで示し、選べない札は disabled にする */
+function dgnPickTileHtml(v, kind){
+  var c = effCard(v.cid, v.mod, v.deb);
+  if(!c) return "";
+  var sel = false, dis = false, state = "", bad = false;
+  if(kind === "rest"){
+    sel = !!(dgnUpSel && dgnUpSel.mode === "rest" && dgnUpSel.idx === v.di);
+    if(v.deb){ dis = true; state = "デバフ中"; bad = true; }
+    else if(modHasRest(v.mod)){ dis = true; state = "休憩済み"; }
+    else if(modHasGamble(v.mod)){ state = "二段目にできる"; }
+  } else if(kind === "gamble"){
+    sel = !!(dgnUpSel && dgnUpSel.mode === "gamble" && dgnUpSel.idx === v.di);
+    if(v.deb){ dis = true; state = "デバフ中"; bad = true; }
+    else if(modHasGamble(v.mod)){ dis = true; state = "ギャンブル済み"; }
+    else if(modHasRest(v.mod)){ state = "二段目にできる"; }
+  } else { /* tidy */
+    sel = !!(dgnTidySel && dgnTidySel.idx === v.di && dgnTidySel.mode === dgnTidyMode);
+    if(dgnTidyMode === "cleanse" && !v.deb) dis = true;
+    if(v.deb){ state = "デバフ中"; bad = true; }
+  }
+  var attr = kind === "rest" ? "data-dgn-restup" : (kind === "gamble" ? "data-dgn-gamble" : "data-dgn-tidy");
+  return '<button class="btl-tile ' + cardCls(c) + (sel ? " selected" : "") + (dis ? " unaffordable" : "") + '" type="button" ' + attr + '="' + v.di + '"' + (dis ? " disabled" : "") + ' aria-pressed="' + (sel ? "true" : "false") + '" aria-label="' + escapeHtml(c.name) + '"><span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(v.cid, v.mod, v.deb)) + '</span><span class="t-eff">' + cardTileSummary(c) + "</span>" + (state ? '<span class="t-state' + (bad ? " bad" : "") + '">' + state + "</span>" : "") + "</button>";
+}
+/* v64：札選びオーバーレイ本体。ギャンブル強化／整理はノードに入ったらそのまま出し、
+   休憩は③のボタンで開いた時だけ出す。プレビューは下部の固定パネル（.dgn-pick-foot）
+   に置くので、選択しても画面の高さ・スクロール位置は変わらない */
+function dgnPickOverlayHtml(run){
+  if(!run) return "";
+  var kind = null;
+  if(run.state === "gamble") kind = "gamble";
+  else if(run.state === "tidy") kind = "tidy";
+  else if(run.state === "rest" && dgnPickOpen) kind = "rest";
+  if(!kind) return "";
+  var title = "", note = "", headExtra = "";
+  if(kind === "rest"){
+    title = "🌿 カード強化 ― 強化するカードを選ぶ";
+    note = "カード強化にはカード強化材料「ノイズの核」が1つ必要です（所持 " + (S.noiseCores || 0) + "）。コスト2以上はコスト-1のみ、コスト0〜1は看板の数値+3。ギャンブル強化済みのカードには重ねて二段（++）まで育てられます。強化はこのランの中だけ有効です。";
+  } else if(kind === "gamble"){
+    title = "🎲 ギャンブル強化 ― 成功率60%";
+    note = "成功（60%）で大きな強化（コスト0〜1は看板の数値+6、コスト2以上はコスト-1＋看板の数値+3の両取り。数値のない札はエネルギー+1などの大当たり）、失敗でデバフ（看板の数値-2／最低1、数値のない札はコスト+1）が付きます。休憩で強化済みのカードにも重ねられ、二段（++）まで育てられます。どちらもこのランの中だけ有効です。";
+  } else {
+    title = "🗂 整理 ― カードを外す／デバフを解く";
+    note = "デッキから1枚を選んで削除するか、ギャンブル失敗で付いたデバフを1つ解除するか、どちらか一方を行えます。どちらも選ぶ→確認→確定の2段式です（誤タップで大事なカードを失わないため）。";
+    var tdc = 0;
+    (run.deckDebuff || []).forEach(function(d){ if(d) tdc++; });
+    headExtra = '<div class="dgn-choice-row" style="margin-top:8px;">' +
+      '<button class="' + (dgnTidyMode === "delete" ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-tidymode="delete">🗂 カード削除' + (dgnTidyMode === "delete" ? "（選択中）" : "") + "</button>" +
+      '<button class="' + (dgnTidyMode === "cleanse" ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-tidymode="cleanse">🧹 デバフ解除（現在 ' + tdc + "枚）" + (dgnTidyMode === "cleanse" ? "（選択中）" : "") + "</button></div>" +
+      (dgnTidyMode === "cleanse" && tdc === 0 ? '<p class="note" style="margin-top:8px;">いまデバフ中のカードはありません。「カード削除」に切り替えるか、「やめておく」で進めます。</p>' : "");
+  }
+  var tiles = stdDeckView(run.deck, run.deckMods, run.deckDebuff).map(function(v){ return dgnPickTileHtml(v, kind); }).join("");
+  var preview = (kind === "tidy") ? dgnTidyPreviewHtml() : dgnUpgradePreviewHtml();
+  var footInner = preview ? preview : '<p class="note" style="margin:0;">カードをタップすると、ここにプレビューが出ます（選ぶ→確認→確定の2段式です。選んだだけでは何も変わりません）。</p>';
+  if(kind === "rest") footInner += '<div class="btn-row" style="margin-top:8px;"><button class="ghost-btn" id="dgnPickBack" type="button">← 戻る（休憩の選択へ）</button></div>';
+  else if(kind === "gamble") footInner += '<div class="btn-row" style="margin-top:8px;"><button class="ghost-btn" id="dgnGambleSkip" type="button">やめておく</button></div>';
+  else footInner += '<div class="btn-row" style="margin-top:8px;"><button class="ghost-btn" id="dgnTidySkip" type="button">やめておく</button></div>';
+  return '<div class="dgn-pick-overlay" id="dgnPickOverlay" role="dialog" aria-modal="true" aria-label="' + escapeHtml(title) + '">' +
+    '<div class="dgn-pick-inner"><h3 style="margin:0 0 6px;color:#ffe9a8;">' + title + '</h3>' +
+    '<p class="note" style="margin:0;">' + note + "</p>" + headExtra +
+    '<p class="note" style="margin:8px 0 0;">並び順：エンジン系→バフ系→防御系→攻撃系（同名の札はまとめています）。</p>' +
+    '<div class="dgn-pick-grid" style="--tile:90px;">' + tiles + "</div></div>" +
+    '<div class="dgn-pick-foot"><div class="dgn-pick-foot-inner">' + footInner + "</div></div></div>";
 }
 function dgnRestHeal(){
   var run = S.dungeonRun;
@@ -8794,10 +8884,8 @@ function dgnTidySelect(idx){
   dgnTidySel = { mode:dgnTidyMode, idx:idx };
   lastDungeonSig = null;
   renderDungeon();
-  var pv = $("dgnTidyPreview");
-  if(pv && pv.scrollIntoView){
-    try{ pv.scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){ try{ pv.scrollIntoView(); }catch(e2){} }
-  }
+  /* v64：プレビューは札選びオーバーレイ下部の固定パネルに出るため、画面を
+     スクロールさせる必要はない（位置が勝手に動かない形にする） */
 }
 function dgnTidyCancel(){
   dgnTidySel = null;
@@ -11674,8 +11762,7 @@ function renderBattle(){
   h += '<div class="btl-meta"><span class="btl-energy">⚡エネルギー ' + BTL.energy + "</span><span>ターン <b>" + BTL.turn + "</b></span><span>山札 <b>" + BTL.drawPile.length + "</b>枚</span><span>捨て札 <b>" + BTL.discardPile.length + "</b>枚</span><span>基礎補正：攻撃 <b>+" + BTL.atkPct + "%</b></span><span>デッキ <b>" + (S.dungeonRun ? S.dungeonRun.deck.length : 0) + "</b>枚</span><span>勝利報酬：運命の欠片 <b>+" + dgnBattleShards(BTL.nodeType, BTL.depth) + "</b>" + (BTL.nodeType !== "boss" ? "＋カード3択" : "") + "</span>" + (BTL.nextAtk > 0 ? "<span>次の攻撃 <b>+" + BTL.nextAtk + "</b>（切り札の強化）</span>" : "") + (BTL.retainTurn ? "<span>🛡このターンのブロックは<b>終了時に全額持ち越し</b>（そのターン限り）</span>" : "") + ((BTL.thorns || 0) > 0 ? "<span>🌵棘 <b>" + BTL.thorns + "</b></span>" : "") + "</div>";
   h += "</div>";   /* v57：btl-board（固定表示の盤面）はここまで */
   h += '<div class="btl-extra-slot">' + boardExtra + "</div>";   /* v63（R-A）：高さ固定の枠で出し、演出が出ても下の要素を押し下げない */
-  /* v63（項目10）：導入説明は初回の潜行だけ全文。以降は短文＋「詳しく見る」。
-     表示先は盤面の下の帯で、操作の邪魔をしない場所に置く */
+  /* 導入説明：盤面の下の帯に、短文＋「詳しく見る」で出す（v60の形） */
   (function(){
     var deckN = S.dungeonRun ? S.dungeonRun.deck.length : 0;
     var runT = S.dungeonRun;
@@ -11685,11 +11772,10 @@ function renderBattle(){
       "敵の「次の行動」はHPバーの横に予告されます。ブロックはダメージを先に受け止め、状態異常はバッジをタップすると説明が開きます。" +
       (BTL.ghostRun ? "コピー体は各ターン、行動上限まで動きます。切り札ゲージが満タンになると切り札を放ちます。" : "仲間やコピー体を編成すると、ここに一緒に表示されます。") +
       "深い層ほど敵は強くなります。ピンチの時は「休憩」ノードで回復を。";
-    if(!S.btlIntroSeen){
-      h += '<div class="btl-warn-overlay"><div class="modal btl-intro-modal" role="dialog" aria-modal="true" aria-label="カードバトルの進め方"><h2>📖 カードバトルの進め方</h2><p class="note btl-intro-text">' + introText + '<div class="btn-row" style="justify-content:center;"><button type="button" class="primary-btn" id="btlIntroOk">分かった（次から短く表示）</button></div></div></div>';
-    } else {
-      h += '<div class="btl-intro">📖 カードバトル（手札5枚／エネルギー3、仲間は自動で動きます）' + (BTL.introOpen ? "<br>" + introText : "") + ' <button type="button" class="ghost-btn" id="btlIntroToggle">' + (BTL.introOpen ? "閉じる" : "詳しく見る") + "</button></div>";
-    }
+    /* v64：導入説明の「初回だけ全文」ポップアップは撤去した（神鳴さんの指示）。
+       説明は v60 の形（画面内の短文＋「詳しく見る」）だけにする。
+       btlIntroSeen はセーブ互換のため項目だけ残し、表示には使わない */
+    h += '<div class="btl-intro">📖 カードバトル（手札5枚／エネルギー3、仲間は自動で動きます）' + (BTL.introOpen ? "<br>" + introText : "") + ' <button type="button" class="ghost-btn" id="btlIntroToggle">' + (BTL.introOpen ? "閉じる" : "詳しく見る") + "</button></div>";
   })();
   /* カード詳細の差し込み先：アリーナとHPバーを覆わず、手札の上に固定表示する */
   h += '<div id="btlDetailSlot"></div>';
@@ -11754,7 +11840,7 @@ function renderBattle(){
      表示中は pumpToast がトーストを遅延するので、報酬が覆われることはない */
   if(BTL.phase === "won" && BTL.rewardChoices){
     var runForDeck = S.dungeonRun;
-    var rwHtml = '<div class="btl-warn-overlay"><div class="modal btl-reward-modal' + (BTL.showDeck ? " deck-open" : "") + '" role="dialog" aria-modal="true" aria-label="カード報酬">' +
+    var rwHtml = '<div class="btl-warn-overlay"><div class="modal btl-reward-modal" role="dialog" aria-modal="true" aria-label="カード報酬">' +
       "<h2>🎁 カード報酬</h2>" +
       '<p class="note">1枚選んでデッキに加えられます。「選ぶ」で即確定。効果は「詳細」から。</p>' +
       '<div class="btl-reward">' + BTL.rewardChoices.map(function(cid){
@@ -11768,17 +11854,24 @@ function renderBattle(){
         '<div class="btl-actions"><button class="primary-btn" type="button" data-btl-alt="core">🔹 ノイズの核 +1（カード強化材料）</button><button class="primary-btn" type="button" data-btl-alt="shards">✦ 運命の欠片 +2</button></div>';
     } else {
       rwHtml += '<div class="btl-actions"><button class="ghost-btn" id="btlRewardSkip" type="button">カードを受け取らない（代替報酬へ）</button>' +
-        '<button class="ghost-btn" id="btlDeckViewBtn" type="button">' + (BTL.showDeck ? "デッキを閉じる" : "現在のデッキを確認（" + (runForDeck ? runForDeck.deck.length : 0) + "枚）") + "</button></div>";
-      if(BTL.showDeck && runForDeck){
-        rwHtml += deckSortBarHtml();
-        rwHtml += '<div style="margin-top:6px;">' + sortedDeckView(runForDeck.deck, runForDeck.deckMods, runForDeck.deckDebuff).map(function(v){
-          var c2 = cardById(v.cid);
-          return '<button type="button" class="dgn-deck-chip" data-btl-deckchip="' + v.di + '">' + escapeHtml(c2 ? (cardMark(c2) + " " + cardDisplayName(v.cid, v.mod, v.deb)) : v.cid) + "</button>";
-        }).join("") + "</div>";
-      }
+        '<button class="ghost-btn" id="btlDeckViewBtn" type="button">現在のデッキを確認（' + (runForDeck ? runForDeck.deck.length : 0) + "枚）</button></div>";
     }
     rwHtml += "</div></div>";
     h += rwHtml;
+    /* v64：デッキ確認はモーダル内の差し替えではなく、全画面オーバーレイの
+       一覧（90pxタイル）で出す。閉じると報酬モーダルに戻る */
+    if(BTL.deckView && runForDeck){
+      h += '<div class="btl-deck-overlay" id="btlDeckOverlay" role="dialog" aria-modal="true" aria-label="現在のデッキ">' +
+        '<div class="btl-deck-inner"><div class="btl-deck-head"><h2>現在のデッキ（' + runForDeck.deck.length + '枚）</h2>' +
+        '<button class="ghost-btn" id="btlDeckClose" type="button">閉じて報酬に戻る</button></div>' +
+        '<p class="note" style="margin:8px 0 0;">並び順：エンジン系→バフ系→防御系→攻撃系（同名の札はまとめています）。タイルをタップすると詳細が見られます。</p>' +
+        '<div class="btl-deck-grid" style="--tile:90px;">' + stdDeckView(runForDeck.deck, runForDeck.deckMods, runForDeck.deckDebuff).map(function(v){
+          var c3 = effCard(v.cid, v.mod, v.deb);
+          if(!c3) return "";
+          return '<button class="btl-tile ' + cardCls(c3) + '" type="button" data-btl-deckchip="' + v.di + '" aria-label="' + escapeHtml(c3.name) + 'の詳細を開く"><span class="t-cost">' + c3.cost + '</span><span class="t-mark">' + cardMark(c3) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(v.cid, v.mod, v.deb)) + '</span><span class="t-eff">' + cardTileSummary(c3) + "</span></button>";
+        }).join("") + "</div>" +
+        '<div class="btn-row" style="margin-top:12px;"><button class="primary-btn" id="btlDeckClose2" type="button">閉じて報酬に戻る</button></div></div></div>';
+    }
   }
   /* v63（項目6）：段階が4種類以上ある名前の「展開」オーバーレイ（画面内に収まる。選んだら閉じる） */
   /* オート危険警告（もこもこのナビ警告）：オートを止めて、手動に切り替えるか聞く */
@@ -11932,9 +12025,7 @@ function renderBattle(){
   });
   var sbc = $("btlStatusClose");
   if(sbc) sbc.addEventListener("click", function(){ if(BTL){ BTL.statusDetailKey = null; renderBattle(); } });
-  /* v63（項目10）：導入説明の確認／開閉 */
-  var iok = $("btlIntroOk");
-  if(iok) iok.addEventListener("click", function(){ S.btlIntroSeen = true; saveGame(true); renderBattle(); });
+  /* 導入説明の開閉（「詳しく見る」） */
   var itg = $("btlIntroToggle");
   if(itg) itg.addEventListener("click", function(){ if(BTL){ BTL.introOpen = !BTL.introOpen; renderBattle(); } });
   /* v63（項目11）：警告の「今後この警告を出さない」→ naviWarn を OFF にし、設定・戦闘オプションと連動させる */
@@ -11953,7 +12044,11 @@ function renderBattle(){
     b.addEventListener("click", function(){ btlAltReward(b.getAttribute("data-btl-alt")); });
   });
   var dvb = $("btlDeckViewBtn");
-  if(dvb) dvb.addEventListener("click", function(){ if(BTL){ BTL.showDeck = !BTL.showDeck; renderBattle(); } });
+  if(dvb) dvb.addEventListener("click", function(){ if(BTL){ BTL.deckView = true; renderBattle(); } });
+  var dcl = $("btlDeckClose");
+  if(dcl) dcl.addEventListener("click", function(){ if(BTL){ BTL.deckView = false; renderBattle(); } });
+  var dcl2 = $("btlDeckClose2");
+  if(dcl2) dcl2.addEventListener("click", function(){ if(BTL){ BTL.deckView = false; renderBattle(); } });
   root.querySelectorAll("[data-btl-deckchip]").forEach(function(b){
     b.addEventListener("click", function(){
       var run3 = S.dungeonRun;
@@ -12637,7 +12732,7 @@ function renderDungeon(){
   }
   var root = $("dungeonRoot");
   if(!root) return;
-  var sig = JSON.stringify([S.dungeonUnlocked, S.fateShards || 0, S.resonanceLv || 0, S.resonanceExp || 0, S.dungeonClears || 0, S.dungeonBestDepth || 0, S.relics || {}, S.sternLv || 0, S.dungeonRun, S.battleAutoRemember, S.battleAutoLast, dgnSelected, dgnUpSel, dgnTidySel, dgnTidyMode, S.ghosts || [], S.ghostParty || [], dgnSetup, deckSortMode()]);
+  var sig = JSON.stringify([S.dungeonUnlocked, S.fateShards || 0, S.resonanceLv || 0, S.resonanceExp || 0, S.dungeonClears || 0, S.dungeonBestDepth || 0, S.relics || {}, S.sternLv || 0, S.dungeonRun, S.battleAutoRemember, S.battleAutoLast, dgnSelected, dgnUpSel, dgnTidySel, dgnTidyMode, dgnPickOpen, S.ghosts || [], S.ghostParty || [], dgnSetup, deckSortMode()]);
   if(sig === lastDungeonSig) return;
   if(!S.dungeonUnlocked){
     root.innerHTML = dgnLockedHtml();
@@ -12724,50 +12819,17 @@ function renderDungeon(){
         '<button class="primary-btn" id="dgnRestHeal" type="button">🌿 HPを回復する</button>' +
         '<button class="ghost-btn" id="dgnRestEnergy" type="button">⚡ エネルギー最大値+1（このラン中）</button></div>' +
         '<p class="note" style="margin-top:10px;">カード強化：強化したいカードを1枚選んでください（選択→プレビュー→確定の2段式）。</p>' +
-        deckSortBarHtml() +
-        '<div class="dgn-choice-row">' + sortedDeckView(run.deck, run.deckMods, run.deckDebuff).map(function(v){
-          var cid = v.cid, di = v.di;
-          var mod = v.mod;
-          var deb = v.deb;
-          var cc = effCard(cid, modAddRest(mod), deb);
-          var sel = dgnUpSel && dgnUpSel.mode === "rest" && dgnUpSel.idx === di;
-          var dis = deb || modHasRest(mod);
-          var state = deb ? "（デバフ中）" : (modHasRest(mod) ? "（休憩強化済み）" : (modHasGamble(mod) ? "（二段目にできます）" : (cc ? "（コスト" + cc.cost + "）" : "")));
-          return '<button class="' + (sel ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-restup="' + di + '"' + (dis ? " disabled" : "") + ' aria-pressed="' + (sel ? "true" : "false") + '">' + escapeHtml(cardDisplayName(cid, mod, deb)) + state + (sel ? "（選択中）" : "") + "</button>";
-        }).join("") + "</div>" + dgnUpgradePreviewHtml();
+        '<div class="btn-row" style="margin-top:8px;"><button class="primary-btn" id="dgnRestPickOpen" type="button">🃏 カード強化：カードを選ぶ</button></div>';
     } else if(run.state === "tidy"){
       var tidyDebuffCount = 0;
       (run.deckDebuff || []).forEach(function(d){ if(d) tidyDebuffCount++; });
       h += "<h3 style=\"margin:0 0 6px;\">🗂 整理 ― カードを外す／デバフを解く</h3>" +
         '<p class="note">デッキから1枚を選んで削除するか、ギャンブル失敗で付いたデバフを1つ解除するか、どちらか一方を行えます。どちらも<b>選ぶ→確認→確定の2段式</b>です（誤タップで大事なカードを失わないため）。引いて嬉しい場面が浮かばないカードを外すと、欲しい札を引きやすくなります。</p>' +
-        '<div class="dgn-choice-row" style="margin-bottom:8px;">' +
-        '<button class="' + (dgnTidyMode === "delete" ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-tidymode="delete">🗂 カード削除' + (dgnTidyMode === "delete" ? "（選択中）" : "") + "</button>" +
-        '<button class="' + (dgnTidyMode === "cleanse" ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-tidymode="cleanse">🧹 デバフ解除（現在 ' + tidyDebuffCount + "枚）" + (dgnTidyMode === "cleanse" ? "（選択中）" : "") + "</button></div>" +
-        (dgnTidyMode === "cleanse" && tidyDebuffCount === 0 ? '<p class="note">いまデバフ中のカードはありません。「カード削除」に切り替えるか、「やめておく」で進めます。</p>' : "") +
-        deckSortBarHtml() +
-        '<div class="dgn-choice-row">' + sortedDeckView(run.deck, run.deckMods, run.deckDebuff).map(function(v){
-          var cid = v.cid, di = v.di;
-          var mod = v.mod;
-          var deb = v.deb;
-          var sel = dgnTidySel && dgnTidySel.idx === di && dgnTidySel.mode === dgnTidyMode;
-          var dis = dgnTidyMode === "cleanse" && !deb;
-          return '<button class="' + (sel ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-tidy="' + di + '"' + (dis ? " disabled" : "") + ' aria-pressed="' + (sel ? "true" : "false") + '">' + escapeHtml(cardDisplayName(cid, mod, deb)) + (deb ? "（デバフ中）" : "") + (sel ? "（選択中）" : "") + "</button>";
-        }).join("") + "</div>" + dgnTidyPreviewHtml() +
-        '<div class="btn-row" style="margin-top:10px;"><button class="ghost-btn" id="dgnTidySkip" type="button">やめておく</button></div>';
+        '<p class="note" style="margin:6px 0 0;">カードを選ぶ画面が開いています。</p>';
     } else if(run.state === "gamble"){
       h += "<h3 style=\"margin:0 0 6px;\">🎲 ギャンブル強化 ― 成功率60%</h3>" +
         '<p class="note">好きなカード1枚を選びます。成功（60%）で大きな強化（コスト0〜1は看板の数値+6、コスト2以上はコスト-1＋看板の数値+3の両取り。数値のない札はエネルギー+1などの大当たり）、失敗でデバフ（看板の数値-2／最低1、数値のない札はコスト+1）が付きます。休憩で強化済みのカードにも重ねられ、二段（++）まで育てられます。失敗のデバフは二段目への挑戦でも付きうるのでご注意を（育てた強化段そのものは壊れません）。どちらもこのランの中だけ有効です。休憩と同じく2段式です：カードを選ぶと成功時・失敗時の両方のプレビューが出るので、確認してから確定してください。参加は任意で、「やめておく」も選べます。</p>' +
-        deckSortBarHtml() +
-        '<div class="dgn-choice-row">' + sortedDeckView(run.deck, run.deckMods, run.deckDebuff).map(function(v){
-          var cid = v.cid, di = v.di;
-          var mod = v.mod;
-          var deb = v.deb;
-          var sel = dgnUpSel && dgnUpSel.mode === "gamble" && dgnUpSel.idx === di;
-          var dis = deb || modHasGamble(mod);
-          var state = deb ? "（デバフ中）" : (modHasGamble(mod) ? "（ギャンブル強化済み）" : (modHasRest(mod) ? "（二段目にできます）" : ""));
-          return '<button class="' + (sel ? "primary-btn" : "ghost-btn") + '" type="button" data-dgn-gamble="' + di + '"' + (dis ? " disabled" : "") + ' aria-pressed="' + (sel ? "true" : "false") + '">' + escapeHtml(cardDisplayName(cid, mod, deb)) + state + (sel ? "（選択中）" : "") + "</button>";
-        }).join("") + "</div>" + dgnUpgradePreviewHtml() +
-        '<div class="btn-row" style="margin-top:10px;"><button class="ghost-btn" id="dgnGambleSkip" type="button">やめておく</button></div>';
+        '<p class="note" style="margin:6px 0 0;">カードを選ぶ画面が開いています。</p>';
     } else if(run.state === "event"){
       var ev = dgnEventById(run.eventId);
       h += "<h3 style=\"margin:0 0 6px;\">✦ イベント：" + escapeHtml(ev.title) + "</h3>" +
@@ -12795,13 +12857,23 @@ function renderDungeon(){
   }
   /* レリック一覧 */
   h += dgnRelicHtml();
+  /* v64：札選びオーバーレイ（ギャンブル強化／整理はノード表示と同時に、
+     休憩は③のボタンで開いた時だけ）。休憩以外では開閉フラグを戻しておく */
+  if(run && run.state !== "rest") dgnPickOpen = false;
+  h += dgnPickOverlayHtml(run);
   /* 専用画面のスクロール位置を保つ：ノードを終えてマップに戻っても画面が上へ跳ばない */
   var scEl = $("dungeonScreen");
   var prevTop = (scEl && dgnScreenOpen) ? scEl.scrollTop : 0;
+  /* v64：札選びオーバーレイも再描画でスクロール位置を保つ（選択のたびに
+     先頭へ跳ばないように）。開いた直後は対象が無いので 0 から始まる */
+  var pickElPrev = document.getElementById("dgnPickOverlay");
+  var prevPickTop = pickElPrev ? pickElPrev.scrollTop : 0;
   root.innerHTML = h;
   /* v55：署名は描画が成功した後にだけ確定させる（描画中の例外で空白が固定化しないように） */
   lastDungeonSig = sig;
   if(scEl && dgnScreenOpen) scEl.scrollTop = prevTop;
+  var pickElNow = document.getElementById("dgnPickOverlay");
+  if(pickElNow) pickElNow.scrollTop = prevPickTop;
   var st = $("dgnStart");
   if(st) st.addEventListener("click", dgnBeginSetup);
   root.querySelectorAll("[data-dgn-type]").forEach(function(b){
@@ -12890,6 +12962,11 @@ function renderDungeon(){
   if(rh) rh.addEventListener("click", dgnRestHeal);
   var re2 = $("dgnRestEnergy");
   if(re2) re2.addEventListener("click", dgnRestEnergy);
+  /* v64：休憩の札選びオーバーレイの開閉 */
+  var rpo = $("dgnRestPickOpen");
+  if(rpo) rpo.addEventListener("click", function(){ dgnPickOpen = true; lastDungeonSig = null; renderDungeon(); });
+  var pbk = $("dgnPickBack");
+  if(pbk) pbk.addEventListener("click", function(){ dgnPickOpen = false; lastDungeonSig = null; renderDungeon(); });
   /* カード強化は2段式：1段目は選択（プレビュー表示）だけ。確定はプレビュー内のボタンから */
   root.querySelectorAll("[data-dgn-restup]").forEach(function(b){
     b.addEventListener("click", function(){ dgnSelectUpgrade("rest", Number(b.getAttribute("data-dgn-restup"))); });
@@ -13099,7 +13176,7 @@ document.addEventListener("visibilitychange", function(){
 
 /* ---------- 起動 ---------- */
 /* バッチ4：アプリのバージョン（更新時の案内判定に使う） */
-var APP_VERSION = 17;
+var APP_VERSION = 18;
 var VERSION_KEY = "ringo_idle_app_version";
 var loadResult = loadGame();
 buyMode = S.buyMode;
