@@ -838,7 +838,7 @@
       .btl-meta{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:.86rem; color:#dbe2ff; font-variant-numeric:tabular-nums; }
       .btl-meta b{ color:var(--gold-bright); }
       .btl-energy{ font-size:1.02rem; font-weight:800; color:#ffe873; }
-      .btl-log{ margin-top:10px; font-size:.82rem; line-height:1.65; color:#aebcf5; max-height:none; overflow:visible; border-top:1px dashed #3c4a7d; padding-top:8px; }   /* v62：内側スクロールを廃止し、画面のスクロール1本に統一（二重スクロール解消） */
+      .btl-log{ flex:0 0 auto; margin-top:10px; font-size:.82rem; line-height:1.65; color:#aebcf5; height:136px; overflow-y:auto; border-top:1px dashed #3c4a7d; padding-top:8px; }   /* v63（項目4）：内側スクロールを廃止し、画面のスクロール1本に統一（二重スクロール解消） */
       .btl-hand{ display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; justify-content:center; }
       .btl-card{ flex:1 1 128px; max-width:168px; min-height:118px; text-align:left; border-radius:12px; border:1.5px solid #5b8fd9; background:linear-gradient(170deg,#1d2c63,#131f49); color:#eef1ff; padding:9px 11px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:3px; }
       .btl-card.atk{ border-color:#e0654f; } .btl-card.def{ border-color:#37c978; } .btl-card.heal{ border-color:#f28bb4; } .btl-card.skill{ border-color:var(--gold-bright); }
@@ -1001,7 +1001,7 @@
       .btl-debufffx.small{ width:76px; height:76px; top:15%; right:7%; border-width:2px; }
       .btl-debufffx.small span{ font-size:1rem; }
       /* 戦闘画面内の演出速度切替 */
-      .btl-spd-row{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:10px; font-size:.8rem; color:#cdd7ff; }
+      .btl-spd-row{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:6px; font-size:.8rem; color:#cdd7ff; }
       .btl-spd-row .btl-spd-lbl{ font-weight:700; color:#aebcf5; }
       .btl-spd-row .seg button{ padding:5px 11px; font-size:.8rem; }
       /* カード詳細パネル（手札・デッキ一覧・入手時・図鑑で共用）。モーダルにせず、
@@ -1116,7 +1116,7 @@
       .btl-arena.od-frame{ border-color:#ffd23e; box-shadow:0 0 0 2px rgba(255,210,62,.55), 0 0 22px rgba(255,210,62,.35), inset 0 0 18px rgba(120,180,255,.25); animation:odFramePulse 1.6s ease-in-out infinite; }
       @keyframes odFramePulse{ 0%,100%{ box-shadow:0 0 0 2px rgba(255,210,62,.45), 0 0 14px rgba(255,210,62,.25); } 50%{ box-shadow:0 0 0 3px rgba(255,210,62,.8), 0 0 30px rgba(255,210,62,.5), inset 0 0 24px rgba(120,180,255,.35); } }
       .px-od{ filter:drop-shadow(0 0 6px rgba(255,210,62,.95)) drop-shadow(2px 0 3px rgba(120,180,255,.7)); animation:odAura .9s ease-in-out infinite alternate; }
-      /* v62：OVER DRIVE中でも、行動した役者の「体の動き」をオーラより優先する。
+      /* v63（項目9）：OVER DRIVE中でも、行動した役者の「体の動き」をオーラより優先する。
          .px-od の animation 指定が（単独クラス同士・後勝ちで）px-melee等を上書きし、
          コピー体のドットが動かず残像だけに見えていた不具合の修正。2クラス指定で優先度を上げる */
       .px-od.px-melee{ animation:pxMelee calc(var(--fxd,1)*.85s) ease; }
@@ -1182,30 +1182,7 @@
       @media (max-height:440px){
         .btl-board{ position:static; box-shadow:none; }
       }
-      /* ---------- v57：パーティ表示の圧縮（名前＋短いバッジ）と詳細ツールチップ ---------- */
-      .px-badge{ font-size:.62rem; font-weight:800; color:#3a2a00; background:linear-gradient(180deg,#ffe9a8,var(--gold-bright)); border-radius:999px; padding:1px 7px; white-space:nowrap; }
-      .px-unit .px-name{ max-width:170px; overflow:hidden; text-overflow:ellipsis; }
-      @media (max-width:560px){ .px-unit .px-name{ max-width:78px; } }
-      /* ---------- v61：UI刷新（戦闘・ダンジョン・表示まわり） ---------- */
-      /* B3：名前ラベルは「…」で切らず、折り返して全文を見せる */
-      .px-unit .px-name{ max-width:170px; overflow:visible; white-space:normal; text-overflow:clip; text-align:center; line-height:1.3; }
-      @media (max-width:560px){ .px-unit .px-name{ max-width:104px; } }
-      /* v62：名札は単語の途中で割らない（keep-all：区切りは「・」「（）」等の自然な位置だけ。
-         縦持ちではフォントを少し小さくして全文を収める） */
-      .px-unit .px-name{ word-break:keep-all; line-break:strict; overflow-wrap:break-word; }
-      @media (max-width:560px){ .px-unit .px-name{ font-size:.6rem; max-width:112px; } }
-      /* A2：ノードのパネルはマップの上に重ねるポップアップで開く */
-      .dgn-pop-backdrop{ position:fixed; inset:0; z-index:110; background:rgba(5,8,24,.55); }
-      .dgn-panel-pop{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:120; width:min(700px,94vw); max-height:88vh; overflow-y:auto; margin-top:0 !important; box-shadow:0 24px 60px rgba(0,0,0,.6); }
-      /* B4：戦闘オプションの行 */
-      .btl-opt-rows{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
-      .btl-opt-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; }
-      /* B6：おすすめ表示を強める（金色の脈動グロー＋大きめバッジ） */
-      .btl-tile.rec{ animation:recPulse61 1.5s ease-in-out infinite; }
-      @keyframes recPulse61{ 0%,100%{ box-shadow:0 0 0 2px #ffd23e, 0 0 10px rgba(255,210,62,.55); } 50%{ box-shadow:0 0 0 3px #ffd23e, 0 0 22px rgba(255,210,62,1); } }
-      .btl-tile .t-rec{ font-size:.68rem; padding:2px 9px; }
-      @media (prefers-reduced-motion: reduce){ .btl-tile.rec{ animation:none; } }
-      /* ---------- v62：戦闘画面の立て直し ---------- */
+      /* ---------- v63：戦闘画面の立て直し ---------- */
       /* 項目2：行動チップはキャラ頭上の固定スロット（通常フロー内に置き、ドット絵に重ねない） */
       .px-chip{ display:flex; align-items:center; justify-content:center; min-height:1.25em; font-size:.64rem; font-weight:800; color:#ffe9a8; white-space:nowrap; max-width:150px; }
       .px-chip.show{ background:rgba(10,17,48,.92); border:1px solid var(--gold); border-radius:999px; padding:1px 8px; box-shadow:0 3px 10px rgba(0,0,0,.45); overflow:hidden; text-overflow:ellipsis; animation:playedIn calc(var(--fxd,1)*.5s) ease; }
@@ -1218,37 +1195,127 @@
       .btl-status-pop{ position:absolute; top:calc(100% + 6px); left:4px; right:4px; z-index:42; background:#101c42; border:1.5px solid var(--gold); border-radius:12px; padding:10px 12px; font-size:.84rem; line-height:1.6; color:#eef1ff; box-shadow:0 14px 34px rgba(0,0,0,.5); display:flex; gap:10px; align-items:flex-start; }
       .btl-status-pop .sp-text{ flex:1 1 auto; }
       .btl-status-pop button{ flex:0 0 auto; }
-      /* 項目9：勝利報酬は前面中央のオーバーレイで出す */
-      .btl-reward-modal{ width:min(700px,94vw); max-height:88vh; overflow-y:auto; }
-      .btl-reward-modal .btl-card{ min-height:0; }
-      .btl-reward-modal .btl-card{ cursor:default; }
+      /* 項目7：勝利報酬は前面中央のオーバーレイで出す */
+      .btl-reward-modal{ width:min(700px,94vw); }
+      .btl-reward-modal.deck-open{ max-height:92vh; overflow-y:auto; }
+      .btl-reward-modal h2{ margin:0 0 6px; font-size:1.08rem; }
+      .btl-reward-modal .note{ line-height:1.55; }
+      .btl-reward-modal .btl-card{ cursor:default; min-height:0; padding:7px 9px; gap:2px; }
+      .btl-reward-modal .cdesc{ font-size:.74rem; line-height:1.45; }
+      .btl-intro-modal{ width:min(640px,94vw); }
+      .btl-intro-text{ line-height:1.7; }
       .btl-reward-foot{ display:flex; gap:8px; margin-top:auto; padding-top:8px; }
       .btl-reward-foot .primary-btn{ flex:1 1 auto; }
-      /* 項目6：手札の同名集約タイル */
+      /* 項目5：手札の同名集約タイル */
       .btl-tile .t-stack{ position:absolute; top:-7px; right:-5px; background:linear-gradient(180deg,#ffd968,var(--gold-bright)); color:#3a2a00; font-weight:900; font-size:.72rem; border-radius:999px; padding:1px 8px; box-shadow:0 2px 8px rgba(0,0,0,.5); z-index:2; }
       .btl-tile.stack-all{ border-style:dashed; }
       .btl-expand-list{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:10px; }
-      /* 項目10：戦闘の導入説明（初回は全文、以降は短文＋詳しく見る） */
+      /* 項目8：戦闘の導入説明（初回は全文、以降は短文＋詳しく見る） */
       .btl-intro{ font-size:.84rem; color:#cdd7ff; line-height:1.65; margin-top:10px; background:rgba(255,255,255,.04); border:1px solid #2c3d78; border-radius:12px; padding:9px 12px; }
       .btl-intro .btn-row{ margin-top:8px; }
       /* 項目11：ナビ警告の「今後出さない」チェック */
-      .btl-warn-navi{ display:flex; gap:8px; align-items:center; justify-content:center; font-size:.86rem; font-weight:700; color:inherit; margin:10px 0 2px; cursor:pointer; }
+      .btl-warn-navi{ display:flex; gap:8px; align-items:center; justify-content:center; font-size:.86rem; font-weight:700; color:#dbe2ff; margin:10px 0 2px; cursor:pointer; }
       .btl-warn-navi input{ width:18px; height:18px; accent-color:var(--gold-bright); }
-      /* B2：横持ち（背の低い画面）ではアリーナを広く使う */
-      @media (orientation:landscape) and (max-height:520px){
-        .btl-arena{ padding:24px 18px 18px; }
-        .btl-hand{ justify-content:center; }
+      /* ---------- v63（追加要件R-A／強制スクロールなし）：戦闘中は固定レイアウト ----------
+         戦闘画面は画面いっぱいの固定配置にし、ページ自体はスクロールさせない。
+         盤面・演出枠・手札領域・ターン終了ボタン・ログ枠の位置は戦闘中ずっと動かない。
+         ログは定位置の固定枠（枠内スクロール）で扱い、行が増えても画面を押し下げない。
+         手札が領域を超える時だけ、手札領域の中でのみスクロールする（他の要素は動かない） */
+      .btl-screen{ overflow:hidden; display:flex; flex-direction:column; }
+      .btl-screen .btl-wrap{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-bottom:0; }
+      .btl-board{ flex:0 0 auto; }
+      .btl-rec-slot{ flex:0 0 auto; height:48px; display:flex; align-items:center; }
+      .btl-rec-slot .btl-rec-chip{ margin-top:0; }
+      .btl-extra-slot{ flex:0 0 auto; height:48px; display:flex; align-items:center; justify-content:center; }
+      .btl-extra-slot .btl-od-banner, .btl-extra-slot .btl-ghost-cutin{ margin-top:0; width:100%; }
+      .btl-intro{ flex:0 1 auto; min-height:0; overflow-y:auto; }
+      #btlDetailSlot{ flex:0 0 auto; }
+      .btl-hand-note{ flex:0 0 auto; }
+      .btl-hand{ flex:1 1 auto; min-height:0; overflow-y:auto; align-content:flex-start; }
+      .btl-actions{ flex:0 0 auto; }
+      .btl-choice-note{ flex:0 0 auto; }
+      .btl-wrap > .btl-choice-note{ flex:0 1 auto; min-height:0; max-height:40px; overflow:hidden; }
+      /* 背が中程度の画面（PCの小さい窓・タブレット等）でも固定レイアウトを保つ圧縮段 */
+      @media (max-height:960px){
+        .btl-spd-row{ margin-top:4px; }
+        .btl-spd-row button{ padding:3px 10px; font-size:.78rem; }
+        .btl-meta{ line-height:1.35; }
+        .btl-board .magic-bar{ display:none; }
+        .btl-board .btl-arena{ padding-top:9px; padding-bottom:7px; }
+        .btl-board .px-sprite{ height:76px; }
+        .btl-board .btl-legend{ display:none; }
+        .btl-extra-slot{ height:40px; }
+        .btl-hand-note{ display:none; }
+        .btl-log{ height:80px; }
       }
-      /* B1：縦持ちではカード詳細シートを少し大きく */
-      @media (max-width:560px){
-        #cardDetailPanel{ max-height:66vh; }
+      @media (max-height:840px){
+        .btl-board .px-sprite{ height:64px; }
+        .btl-board .btl-bars{ margin-top:8px; gap:5px; }
+        .btl-board .btl-legend{ display:none; }
+        .btl-extra-slot{ height:36px; }
+        .btl-intro{ font-size:.8rem; line-height:1.55; padding:7px 10px; }
+        .btl-hand-note{ display:none; }
+        .btl-log{ height:76px; }
       }
-      /* C：はみ出し対策と数字の等幅化 */
-      .mkc-board{ max-width:100%; box-sizing:border-box; }
-      @media (max-width:560px){ .kv > div{ white-space:normal; overflow-wrap:anywhere; } }
-      .mkc-board-sub{ overflow-wrap:anywhere; }
-      .dgn-map-wrap{ overflow-x:auto; }
-      .mkc-board, .kv, .catcher-bar{ font-variant-numeric:tabular-nums; }
+      /* ダンジョン画面：上部バー（本編に戻る）を追随表示にし、開いた時点で操作対象が見える */
+      .dgn-screen-bar{ position:sticky; top:0; z-index:6; background:linear-gradient(180deg,#0d1838 84%,rgba(13,24,56,0)); padding:8px 2px 10px; margin-top:-4px; }
+      /* 背の低い画面（横向き等）では戦闘盤面を圧縮し、手札1段と操作ボタンを必ず画面内に残す */
+      @media (max-height:560px){
+        .btl-screen{ padding:8px 10px 10px; }
+        .btl-screen .btl-wrap{ padding:9px 10px; }
+        .btl-head h3{ font-size:.95rem; }
+        .btl-auto-toggle{ padding:4px 12px; min-width:96px; font-size:.8rem; }
+        .btl-board{ padding:2px 2px 5px; }
+        .btl-board .btl-arena{ margin-top:6px; padding:8px 8px 5px; }
+        .btl-board .px-sprite{ height:40px; }
+        .btl-board .px-chip{ min-height:1em; }
+        .btl-board .px-name{ font-size:.6rem; }
+        .btl-board .btl-bars{ margin-top:6px; gap:4px; }
+        .btl-board .btl-bar-row{ font-size:.76rem; }
+        .btl-board .btl-hpbar{ height:10px; }
+        .btl-board .btl-meta{ margin-top:5px; font-size:.76rem; flex-wrap:nowrap; overflow:hidden; white-space:nowrap; }
+        .btl-board .magic-bar{ padding-top:2px; padding-bottom:2px; font-size:.85rem; margin-bottom:5px; }
+        .btl-extra-slot{ height:38px; }
+        .btl-extra-slot .btl-od-banner{ font-size:.92rem; padding:3px 8px; }
+        .btl-extra-slot .btl-od-banner span{ display:inline; font-size:.72rem; margin:0 0 0 8px; }
+        .btl-extra-slot .btl-ghost-cutin{ padding:3px 8px; }
+        .btl-extra-slot .btl-ghost-cutin .gc-name{ font-size:.9rem; }
+        .btl-extra-slot .btl-ghost-cutin .gc-trump{ font-size:1rem; }
+        .btl-intro{ font-size:.76rem; line-height:1.5; padding:6px 9px; margin-top:6px; }
+        .btl-hand-note{ display:none; }
+        .btl-hand{ gap:6px; margin-top:6px; }
+        .btl-screen .btl-tile{ width:60px; height:60px; }
+        .btl-tile .t-eff{ display:none; }
+        .btl-tile .t-name{ font-size:.6rem; }
+        .btl-actions .primary-btn{ padding:6px 14px; }
+        .btl-log{ height:54px; font-size:.76rem; line-height:1.5; margin-top:6px; padding-top:5px; }
+        .btl-reward-modal .btl-card{ padding:5px 7px; }
+        .btl-reward-modal .cdesc{ font-size:.7rem; line-height:1.4; }
+        .btl-reward-modal h2{ font-size:1rem; }
+        .btl-reward-modal .note{ font-size:.76rem; line-height:1.45; }
+        .btl-intro-modal h2{ font-size:1rem; }
+        .btl-intro-text{ font-size:.8rem; line-height:1.6; }
+        .btl-wrap > .btl-choice-note{ max-height:30px; }
+        .btl-spd-row{ display:none; }
+        .btl-intro{ display:none; }
+        .btl-log{ position:absolute; right:12px; bottom:12px; width:250px; height:96px; margin-top:0; background:rgba(10,17,48,.88); }
+        .btl-hand{ margin-right:262px; }
+        .btl-actions{ margin-right:262px; }
+      }
+      /* 項目6：スクロールは1本だけにする。ダンジョン専用画面（戦闘画面を含む）を開いている間は
+         背面ページのスクロールを止め（body.dgn-lock）、オーバーレイ表示中は戦闘画面側を止めて
+         オーバーレイ側でスクロールする */
+      body.dgn-lock{ overflow:hidden; }
+      .btl-warn-overlay{ overflow-y:auto; }
+      .btl-screen.overlay-open{ overflow-y:hidden; }
+      /* ---------- v57：パーティ表示の圧縮（名前＋短いバッジ）と詳細ツールチップ ---------- */
+      .px-badge{ font-size:.62rem; font-weight:800; color:#3a2a00; background:linear-gradient(180deg,#ffe9a8,var(--gold-bright)); border-radius:999px; padding:1px 7px; white-space:nowrap; }
+      .px-unit .px-name{ max-width:170px; overflow:visible; white-space:normal; text-overflow:clip; text-align:center; line-height:1.3; }
+      @media (max-width:560px){ .px-unit .px-name{ max-width:104px; } }
+      /* v63（項目3）：名札は単語の途中で割らない（keep-all：区切りは「・」「（）」等の自然な位置だけ。
+         縦持ちではフォントを少し小さくして全文を収める。PC幅でも同じ規則で割らない） */
+      .px-unit .px-name{ word-break:keep-all; line-break:strict; overflow-wrap:break-word; }
+      @media (max-width:560px){ .px-unit .px-name{ font-size:.6rem; max-width:112px; } }
       .ghost-unit{ cursor:help; border-radius:8px; }
       .ghost-unit:focus{ outline:2px solid rgba(245,185,33,.7); outline-offset:1px; }
       .px-tip{ position:fixed; z-index:300; max-width:min(260px,86vw); background:linear-gradient(160deg,#1d2c63,#0d1734); color:#eef1ff; border:1.5px solid var(--gold); border-radius:10px; padding:8px 11px; font-size:.78rem; font-weight:700; line-height:1.65; white-space:pre-line; pointer-events:none; box-shadow:0 10px 26px rgba(0,0,0,.5); }
@@ -1292,7 +1359,616 @@
       .btl-rec-btn{ background:rgba(255,210,62,.14); border:1.5px solid #ffd23e; color:#ffe9a8; border-radius:999px; padding:3px 12px; font-size:.8rem; font-weight:800; cursor:pointer; }
       .btl-rec-btn:disabled{ opacity:.45; cursor:default; }
     </style>
-  </head>
+  
+<style>
+/* v63 edit13: fixed battle board (R-A: no downward drift during battle) */
+.btl-board{ height:382px; overflow:hidden; display:flex; flex-direction:column; }
+.btl-board .btl-arena{ flex:0 0 auto; }
+.btl-bars{ height:144px; flex:0 0 auto; }
+.btl-meta{ height:52px; overflow:hidden; flex:0 0 auto; }
+@media (max-height:960px){
+  .btl-board{ height:348px; }
+  .btl-bars{ height:136px; }
+  .btl-meta{ height:48px; }
+}
+@media (max-height:840px){
+  .btl-board{ height:312px; }
+  .btl-bars{ height:122px; }
+  .btl-meta{ height:44px; }
+}
+@media (max-width:640px){
+  .btl-board{ height:408px; }
+  .btl-bars{ height:186px; }
+  .btl-meta{ height:52px; }
+  .btl-intro{ display:none; }
+  .btl-spd-row{ display:none; }
+}
+@media (max-height:560px){
+  .btl-board{ height:204px; margin-top:6px; }
+  .btl-bars{ height:88px; }
+  .btl-meta{ height:26px; }
+  .btl-rec-slot{ display:none; }
+  .btl-choice-note{ display:none; }
+  .btl-head h3{ font-size:.95rem; }
+  .btl-actions{ margin-top:4px; }
+}
+</style>
+
+<style>
+/* v63 edit14: hand region budget (tiles must fit a full row) */
+.btl-screen .btl-wrap{ flex:1 1 auto; min-height:0; }
+.btl-rec-slot{ height:44px; }
+.btl-hand{ margin-top:8px; }
+.btl-actions{ margin-top:8px; }
+.btl-wrap > .btl-choice-note{ margin-top:4px; margin-bottom:0; }
+@media (max-height:960px){
+  .btl-log{ height:76px; }
+}
+@media (max-height:960px) and (max-width:640px){
+  .btl-log{ height:64px; }
+  .btl-extra-slot{ height:36px; }
+}
+@media (max-height:560px){
+  .btl-board{ height:196px; }
+  .btl-bars{ height:80px; }
+  .btl-extra-slot{ height:30px; }
+  .btl-screen{ padding:6px 8px 8px; }
+  .btl-screen .btl-wrap{ padding:6px 8px; }
+  .btl-screen .btl-tile{ width:54px; height:54px; }
+  .btl-actions .primary-btn{ padding:5px 12px; }
+}
+</style>
+
+<style>
+/* v63 edit15: fixed intro / choice-note / chip slot; reward modal fits unselected */
+.btl-intro{ flex:0 0 auto; height:44px; overflow:hidden; }
+.btl-wrap > .btl-choice-note{ flex:0 0 auto; height:46px; overflow:hidden; }
+.px-chip{ flex:0 0 auto; height:22px; overflow:hidden; }
+.btl-reward-modal{ width:min(760px,94vw); padding:14px 16px; }
+.btl-reward{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+@media (max-width:640px){
+  .btl-reward{ grid-template-columns:1fr; }
+}
+@media (max-height:960px){
+  .btl-intro{ height:38px; }
+}
+@media (max-height:840px){
+  .btl-intro{ height:36px; }
+}
+@media (max-height:560px){
+  .btl-reward-modal{ padding:10px 12px; }
+  .px-chip{ height:18px; }
+}
+</style>
+
+<style>
+/* v63 edit16: hand budget round 2 + landscape reward fit */
+.btl-wrap > .btl-choice-note{ height:34px; }
+.btl-rec-slot{ height:42px; }
+@media (max-height:960px){
+  .btl-intro{ height:34px; padding:5px 10px; }
+  .btl-log{ height:68px; }
+  .btl-spd-row button{ padding:2px 8px; font-size:.74rem; }
+}
+@media (max-height:560px){
+  .btl-reward-modal .btl-reward-foot button{ white-space:nowrap; padding:5px 10px; font-size:.82rem; }
+  .btl-reward-modal .btl-actions button{ white-space:nowrap; padding:5px 10px; font-size:.82rem; }
+  .btl-reward-modal .csuit{ font-size:.68rem; }
+  .btl-reward-modal .cname{ font-size:1.02rem; }
+  .btl-reward-modal .cdesc{ font-size:.7rem; line-height:1.35; }
+  .btl-reward-modal h2{ font-size:1rem; margin:0 0 4px; }
+  .btl-reward-modal .note{ font-size:.74rem; line-height:1.4; }
+  .btl-reward-modal .btl-card{ padding:5px 7px; }
+}
+</style>
+
+<style>
+/* v63 edit17: intro toggle fit + landscape reward clamps */
+.btl-intro .ghost-btn{ padding:2px 10px; font-size:.78rem; }
+@media (max-height:560px){
+  .btl-reward-modal .cdesc{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .btl-reward-modal .note{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+}
+</style>
+
+<style>
+/* v63 edit18: large display-scale tiers (ds-big=20px / ds-max,ds-full=24px) compact the
+   battle screen's non-board rows so the hand region keeps >=1 full tile row at 1280x900.
+   Board/bars/meta heights are untouched: arena sprites scale with rem and would clip. */
+html.ds-max .btl-log, html.ds-full .btl-log{ height:48px; }
+html.ds-max .btl-extra-slot, html.ds-full .btl-extra-slot{ height:32px; }
+html.ds-max .btl-rec-slot, html.ds-full .btl-rec-slot{ height:34px; }
+html.ds-max .btl-intro, html.ds-full .btl-intro{ height:28px; padding-top:3px; padding-bottom:3px; }
+html.ds-max .btl-wrap >.btl-choice-note, html.ds-full .btl-wrap >.btl-choice-note{ height:28px; }
+html.ds-max .btl-spd-row button, html.ds-full .btl-spd-row button{ padding:2px 10px; font-size:.8rem; }
+html.ds-max .btl-head .btl-auto-toggle, html.ds-full .btl-head .btl-auto-toggle{ padding:4px 10px; font-size:.82rem; }
+html.ds-max .btl-head h3, html.ds-full .btl-head h3{ font-size:1rem; }
+html.ds-max #btlEndBtn, html.ds-full #btlEndBtn{ padding-top:6px; padding-bottom:6px; }
+html.ds-max .btl-tile .t-eff, html.ds-full .btl-tile .t-eff{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+html.ds-big .btl-log{ height:56px; }
+html.ds-big .btl-extra-slot{ height:34px; }
+html.ds-big .btl-rec-slot{ height:38px; }
+html.ds-big .btl-intro{ height:30px; }
+html.ds-big .btl-wrap >.btl-choice-note{ height:30px; }
+html.ds-big .btl-spd-row button{ padding:2px 10px; font-size:.8rem; }
+html.ds-big .btl-head .btl-auto-toggle{ padding:4px 10px; font-size:.85rem; }
+</style>
+
+<style>
+/* v63 edit19: short-height tier — board/bars sized to their content per display scale,
+   prediction line folded (intent badge + status badges carry the same information). */
+@media (max-height:560px){
+  .btl-pred{ display:none; }
+  .btl-bars{ height:92px; }
+  .btl-board{ height:254px; }
+  .btl-log{ height:48px; }
+  html.ds-big .btl-bars{ height:100px; }
+  html.ds-big .btl-board{ height:266px; }
+  html.ds-max .btl-bars, html.ds-full .btl-bars{ height:112px; }
+  html.ds-max .btl-board, html.ds-full .btl-board{ height:278px; }
+}
+</style>
+
+<style>
+/* v63 edit21: ds-max short-height tier — meta line is 34px tall at 24px font; board sized to fit it. */
+@media (max-height:560px){
+  html.ds-max .btl-board, html.ds-full .btl-board{ height:294px; }
+  html.ds-max .btl-meta, html.ds-full .btl-meta{ height:34px; }
+}
+</style>
+
+<style>
+/* v63 edit22: short-height tier stack compaction (grid bars, banner slot out of flow). */
+@media (max-height:560px){
+  .btl-wrap{ position:relative; }
+  .btl-head{ flex-wrap:nowrap; }
+  .btl-head h3{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .btl-bars{ display:grid; grid-template-columns:1fr 1fr; column-gap:10px; height:56px; }
+  .btl-board{ height:218px; }
+  .btl-extra-slot{ height:0; overflow:visible; }
+  .btl-extra-slot .btl-od-banner, .btl-extra-slot .btl-ghost-cutin{ position:absolute; top:104px; right:14px; z-index:6; }
+  html.ds-big .btl-bars{ height:64px; }
+  html.ds-big .btl-board{ height:230px; }
+  html.ds-max .btl-bars, html.ds-full .btl-bars{ height:76px; }
+  html.ds-max .btl-board, html.ds-full .btl-board{ height:258px; }
+}
+</style>
+
+<style>
+/* v63 edit23: ds-max short-height tier final trim (smaller arena sprites, tighter grid bars). */
+@media (max-height:560px){
+  html.ds-max .btl-bars, html.ds-full .btl-bars{ height:70px; }
+  html.ds-max .btl-board, html.ds-full .btl-board{ height:246px; }
+  html.ds-max .btl-board .px-sprite, html.ds-full .btl-board .px-sprite{ height:34px; }
+}
+</style>
+
+<style>
+/* v63 edit24: at ds-max/ds-full the short-height bars return to the single-column form
+   (grid columns make the rows wrap and spill over the meta); board sized to fit exactly. */
+@media (max-height:560px){
+  html.ds-max .btl-bars, html.ds-full .btl-bars{ display:flex; flex-direction:column; height:112px; }
+  html.ds-max .btl-board, html.ds-full .btl-board{ height:294px; }
+  html.ds-max .btl-board .px-sprite, html.ds-full .btl-board .px-sprite{ height:40px; }
+}
+</style>
+
+<style>
+/* v63 edit25: short-height bars return to single-column at every display scale
+   (the grid columns made badge rows wrap and spill over the meta line).
+   Board heights are the measured fits; actions margin tightened in this tier. */
+@media (max-height:560px){
+  .btl-bars{ display:flex; flex-direction:column; height:92px; }
+  .btl-board{ height:254px; }
+  .btl-actions{ margin-top:2px; }
+  html.ds-big .btl-bars{ height:100px; }
+  html.ds-big .btl-board{ height:266px; }
+}
+</style>
+
+  <style>
+      /* ===== v63 fix (edit26): battle layout consolidation =====
+         Board sizes to content (fixed bars/meta), tiles never clipped mid-line,
+         hand list (v60 form) fitted without scroll, reward modal fits without
+         scroll, status badges colored per the Carbon prototype. Only the
+         battle log may scroll. */
+      #battleRoot .btl-board{ height:auto; }
+      #battleRoot .btl-extra-slot{ position:relative; z-index:5; height:44px; }
+      html.ds-big #battleRoot .btl-extra-slot{ height:42px; }
+      html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:40px; }
+      #battleRoot .btl-intro{ height:auto; }
+      #battleRoot .btl-rec-slot{ height:44px; }
+      html.ds-max #battleRoot .btl-rec-slot, html.ds-full #battleRoot .btl-rec-slot{ height:46px; }
+      html.ds-max #battleRoot .btl-rec-btn{ padding:2px 10px; font-size:.8rem; }
+      #battleRoot .btl-wrap > .btl-choice-note{ height:auto; flex:0 1 auto; min-height:0; }
+      #battleRoot .btl-tile{ height:auto; min-height:var(--tile,78px); }
+      #battleRoot .btl-spd-row{ margin-top:4px; }
+      #battleRoot .btl-spd-row .seg button{ padding:2px 9px; font-size:.78rem; }
+      html.ds-max #battleRoot .btl-head h3{ font-size:.98rem; }
+      html.ds-max #battleRoot .btl-auto-toggle, html.ds-full #battleRoot .btl-auto-toggle{ padding:4px 12px; font-size:.82rem; min-width:0; }
+      html.ds-max #battleRoot .btl-intro, html.ds-full #battleRoot .btl-intro{ padding:6px 10px; font-size:.82rem; line-height:1.5; }
+      /* status badges: prototype-style per-status colors on a dark pill */
+      #battleRoot .btl-badge{ background:rgba(10,17,48,.92); border-color:#3c4a7d; color:#eef1ff; }
+      #battleRoot .btl-badge[data-btl-status="pblock"]{ border-color:rgba(91,143,217,.8); color:#dbeafe; }
+      #battleRoot .btl-badge[data-btl-status="pthorns"]{ border-color:rgba(132,204,22,.8); color:#ecfccb; }
+      #battleRoot .btl-badge[data-btl-status="ppoison"]{ border-color:rgba(192,132,252,.8); color:#f3e8ff; }
+      #battleRoot .btl-badge[data-btl-status="fblock"]{ border-color:rgba(126,166,224,.8); color:#dbeafe; }
+      #battleRoot .btl-badge[data-btl-status="fbuff"]{ border-color:rgba(224,101,79,.8); color:#ffe4e0; }
+      #battleRoot .btl-badge[data-btl-status="fburn"]{ border-color:rgba(251,146,60,.8); color:#ffedd5; }
+      #battleRoot .btl-badge[data-btl-status="fpara"]{ border-color:rgba(250,204,21,.8); color:#fef9c3; }
+      #battleRoot .btl-badge[data-btl-status="fbind"]{ border-color:rgba(212,175,55,.8); color:#fef3c7; }
+      #battleRoot .btl-badge[data-btl-status="fweak"]{ border-color:rgba(148,163,184,.85); color:#e2e8f0; }
+      #battleRoot .btl-badge[data-btl-status="fcharge"]{ border-color:rgba(86,207,225,.85); color:#cffafe; }
+      #battleRoot .btl-badge[data-btl-status="fbleed"]{ border-color:rgba(248,113,113,.85); color:#fee2e2; }
+      /* reward modal: wide enough that labels never wrap vertically */
+      #battleRoot .btl-reward-modal{ width:min(880px,94vw); max-width:880px; }
+      #battleRoot .btl-reward-modal .btl-reward-foot button{ white-space:nowrap; }
+      #battleRoot .btl-reward-modal .btl-reward-foot .primary-btn{ flex:1 1 auto; }
+      #battleRoot .btl-reward-modal .btl-reward-foot .ghost-btn{ flex:0 0 auto; }
+      #battleRoot .btl-reward-modal .btl-actions button{ white-space:nowrap; }
+      #battleRoot .btl-reward-modal .cname, #battleRoot .btl-reward-modal .csuit, #battleRoot .btl-reward-modal .cdesc{ word-break:keep-all; line-break:strict; overflow-wrap:break-word; }
+      @media (min-width:641px){
+        #battleRoot .btl-bars{ height:148px; }
+        #battleRoot .btl-meta{ height:48px; }
+        html.ds-big #battleRoot .btl-meta{ height:56px; }
+        html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:62px; font-size:.8rem; line-height:1.35; }
+        #battleRoot .btl-log{ height:64px; }
+      }
+      @media (max-height:960px){
+        #battleRoot.btl-screen{ padding:10px 12px 12px; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ height:64px; }
+        #battleRoot #btlEndBtn{ padding:8px 22px; }
+      }
+      @media (max-width:640px){
+        #battleRoot .btl-head h3{ font-size:17px; }
+        #battleRoot .btl-auto-toggle{ font-size:13px; padding:5px 10px; min-width:0; }
+        #battleRoot .btl-bars{ height:178px; }
+        #battleRoot .btl-bar-row{ font-size:15px; }
+        #battleRoot .btl-badge{ font-size:11px; padding:1px 7px; }
+        #battleRoot .btl-intent{ font-size:12px; padding:1px 8px; }
+        #battleRoot .btl-pred{ font-size:12px; line-height:1.4; }
+        #battleRoot .btl-meta{ height:70px; font-size:13.5px; line-height:1.35; gap:4px 10px; }
+        #battleRoot .btl-energy{ font-size:15px; }
+        #battleRoot .btl-extra-slot{ height:32px; }
+        #battleRoot .btl-od-banner{ font-size:13px; padding:3px 10px; }
+        #battleRoot .btl-od-banner .od-sub{ font-size:11px; }
+        #battleRoot .btl-intro{ font-size:13px; line-height:1.5; padding:6px 10px; }
+        #battleRoot .btl-rec-slot{ height:56px; }
+        html.ds-max #battleRoot .btl-rec-slot, html.ds-full #battleRoot .btl-rec-slot{ height:56px; }
+        html.ds-big #battleRoot .btl-rec-slot{ height:50px; }
+        #battleRoot .btl-rec-btn{ font-size:13px; padding:2px 9px; }
+        #battleRoot .btl-rec-chip .rc-label{ font-size:12px; }
+        #battleRoot #btlEndBtn{ font-size:15px; padding:9px 16px; }
+        #battleRoot .btl-log{ height:46px; font-size:13px; line-height:1.45; }
+        #battleRoot .btl-wrap > .btl-choice-note{ font-size:12.5px; line-height:1.5; max-height:57px; overflow:hidden; }
+        #battleRoot .px-unit .px-name{ font-size:12px; }
+        #battleRoot .btl-reward-modal h2{ font-size:18px; }
+        #battleRoot .btl-reward-modal .note{ font-size:13px; line-height:1.5; }
+        #battleRoot .btl-reward-modal .csuit{ font-size:11px; }
+        #battleRoot .btl-reward-modal .cname{ font-size:17px; }
+        #battleRoot .btl-reward-modal .ccost{ font-size:13px; }
+        #battleRoot .btl-reward-modal .cdesc{ font-size:13px; line-height:1.5; }
+        #battleRoot .btl-reward-modal .btl-reward-foot button{ font-size:14px; padding:8px 10px; }
+        #battleRoot .btl-reward-modal .btl-actions button{ font-size:14px; padding:9px 12px; }
+        #battleRoot .btl-reward-modal .btl-choice-note{ font-size:12.5px; line-height:1.45; }
+      }
+      @media (max-height:560px){
+        #battleRoot .btl-wrap{ min-width:0; }
+        #battleRoot .btl-head{ flex-wrap:nowrap; }
+        #battleRoot .btl-head h3{ font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+        #battleRoot .btl-auto-toggle{ font-size:12.5px; padding:4px 10px; min-width:0; }
+        #battleRoot .btl-tile{ width:var(--tile,54px); min-height:var(--tile,54px); }
+        #battleRoot .btl-tile .t-eff{ display:-webkit-box; }
+        #battleRoot .btl-tile .t-name{ font-size:calc(var(--tile,54px)*.125); }
+        #battleRoot .btl-bars{ height:60px; }
+        #battleRoot .btl-bar-row{ font-size:14.5px; }
+        #battleRoot .btl-badge{ font-size:11.5px; padding:1px 7px; }
+        #battleRoot .btl-intent{ font-size:12px; padding:1px 8px; }
+        #battleRoot .btl-meta{ height:40px; font-size:13.5px; line-height:1.35; flex-wrap:wrap; white-space:normal; overflow:hidden; gap:3px 10px; margin-top:5px; }
+        html.ds-big #battleRoot .btl-meta, html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:40px; font-size:13.5px; }
+        #battleRoot .btl-energy{ font-size:15px; }
+        #battleRoot .btl-extra-slot{ position:static; height:32px; }
+        #battleRoot .btl-extra-slot .btl-od-banner.resident{ position:static; }
+        #battleRoot .btl-extra-slot .btl-od-banner:not(.resident){ position:absolute; left:50%; right:auto; transform:translateX(-50%); top:100px; width:max-content; max-width:94%; }
+        #battleRoot .btl-rec-slot{ height:32px; }
+        #battleRoot .btl-rec-btn{ font-size:12.5px; padding:1px 8px; }
+        #battleRoot .btl-actions{ position:absolute; left:12px; bottom:10px; margin:0; z-index:7; }
+        #battleRoot #btlEndBtn{ font-size:14px; padding:8px 16px; }
+        #battleRoot .btl-hand{ padding-bottom:56px; }
+        #battleRoot .btl-log{ height:96px; font-size:13px; line-height:1.5; }
+        #battleRoot .btl-reward-modal{ width:min(880px,96vw); }
+        #battleRoot .btl-reward-modal .note{ display:block; -webkit-line-clamp:none; overflow:visible; font-size:12.5px; line-height:1.45; }
+        #battleRoot .btl-reward-modal .cdesc{ display:block; -webkit-line-clamp:none; overflow:visible; font-size:12.5px; line-height:1.45; }
+        #battleRoot .btl-reward-modal h2{ font-size:17px; }
+        #battleRoot .btl-reward-modal .cname{ font-size:16px; }
+        #battleRoot .btl-reward-modal .ccost{ font-size:12.5px; }
+        #battleRoot .btl-reward-modal .csuit{ font-size:11px; }
+        #battleRoot .btl-reward-modal .btl-reward-foot button{ font-size:13.5px; padding:7px 9px; }
+        #battleRoot .btl-reward-modal .btl-actions button{ font-size:13.5px; padding:8px 11px; }
+        #battleRoot .btl-reward-modal .btl-choice-note{ font-size:12px; line-height:1.4; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit27): measured tuning =====
+         Root cause of the inflated rows: the global touch-target rule
+         (button { min-height: 2.25rem }) becomes 54px at ds-max and inflates
+         every battle button (toggles, badges, rec chips, seg buttons).
+         Inside the battle screen only, buttons size by font + padding. */
+      #battleRoot button{ min-height:0; }
+      #battleRoot .btl-wrap{ position:relative; }
+      /* full OD banner floats over the arena (prototype form); the slot only
+         ever holds the one-line resident form, so it can never push layout */
+      #battleRoot .btl-extra-slot{ position:static; }
+      #battleRoot .btl-extra-slot .btl-od-banner:not(.resident){ position:absolute; left:50%; right:auto; transform:translateX(-50%); top:118px; width:max-content; max-width:94%; z-index:8; }
+      /* tiles back to the exact v60 square form; clamped text truncates at
+         line boundaries via flex shrink instead of pushing out of the tile */
+      #battleRoot .btl-tile{ height:var(--tile,78px); }
+      #battleRoot .btl-tile .t-name, #battleRoot .btl-tile .t-eff{ min-height:0; }
+      @media (min-width:641px){
+        #battleRoot .btl-bars{ height:128px; }
+        #battleRoot .btl-pred{ font-size:.76rem; line-height:1.3; }
+        #battleRoot .btl-log{ height:44px; }
+      }
+      html.ds-max #battleRoot .btl-badge, html.ds-full #battleRoot .btl-badge{ font-size:.72rem; padding:1px 8px; }
+      html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:64px; }
+      html.ds-max #battleRoot .btl-energy, html.ds-full #battleRoot .btl-energy{ font-size:.95rem; }
+      html.ds-max #battleRoot .btl-rec-slot, html.ds-full #battleRoot .btl-rec-slot{ height:34px; }
+      html.ds-max #battleRoot .btl-rec-btn, html.ds-full #battleRoot .btl-rec-btn{ font-size:.74rem; padding:1px 9px; line-height:1.3; }
+      #battleRoot .btl-spd-row{ font-size:.8rem; margin-top:2px; }
+      #battleRoot .btl-spd-row .seg button{ padding:1px 8px; font-size:.74rem; line-height:1.3; }
+      html.ds-max #battleRoot .btl-intro, html.ds-full #battleRoot .btl-intro{ font-size:.78rem; line-height:1.4; }
+      @media (max-height:960px){
+        #battleRoot .btl-board{ padding:8px 12px; }
+        #battleRoot .btl-arena{ padding:8px 14px 6px; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ height:52px; }
+        #battleRoot #btlEndBtn{ padding:7px 20px; font-size:.94rem; }
+      }
+      @media (max-width:640px){
+        #battleRoot .btl-head h3{ min-width:0; }
+        html.ds-big #battleRoot .btl-head h3, html.ds-max #battleRoot .btl-head h3, html.ds-full #battleRoot .btl-head h3{ font-size:17px; }
+        html.ds-big #battleRoot .btl-auto-toggle, html.ds-max #battleRoot .btl-auto-toggle, html.ds-full #battleRoot .btl-auto-toggle{ font-size:13px; padding:4px 8px; min-width:0; }
+        #battleRoot .btl-bars{ height:168px; }
+        #battleRoot .btl-meta{ height:116px; font-size:12.5px; line-height:1.3; }
+        #battleRoot .btl-rec-slot{ height:34px; }
+        html.ds-big #battleRoot .btl-rec-btn, html.ds-max #battleRoot .btl-rec-btn, html.ds-full #battleRoot .btl-rec-btn{ font-size:12.5px; padding:2px 8px; line-height:1.3; }
+        html.ds-big #battleRoot .btl-rec-slot, html.ds-max #battleRoot .btl-rec-slot, html.ds-full #battleRoot .btl-rec-slot{ height:34px; }
+        #battleRoot .btl-extra-slot{ height:44px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:44px; }
+        #battleRoot .btl-od-banner{ font-size:12px; padding:2px 8px; }
+        #battleRoot .btl-od-banner .od-sub{ font-size:10.5px; }
+        #battleRoot .btl-reward-modal{ padding:12px 14px; }
+        #battleRoot .btl-reward-modal .btl-card{ padding:8px 10px; gap:3px; }
+        #battleRoot .btl-reward{ gap:8px; }
+        #battleRoot .btl-reward-modal .cdesc{ font-size:12.5px; line-height:1.45; }
+        #battleRoot .btl-reward-modal .note{ font-size:12.5px; }
+      }
+      @media (max-height:560px){
+        html.ds-big #battleRoot .btl-head h3, html.ds-max #battleRoot .btl-head h3, html.ds-full #battleRoot .btl-head h3{ font-size:15px; }
+        html.ds-big #battleRoot .btl-auto-toggle, html.ds-max #battleRoot .btl-auto-toggle, html.ds-full #battleRoot .btl-auto-toggle{ font-size:12px; padding:3px 8px; min-width:0; }
+        #battleRoot .btl-bars{ height:90px; }
+        #battleRoot .btl-badge{ font-size:10.5px; padding:0 6px; }
+        #battleRoot .btl-bar-row{ font-size:13.5px; }
+        #battleRoot .btl-meta{ height:36px; font-size:12.5px; }
+        html.ds-big #battleRoot .btl-meta, html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:36px; font-size:12.5px; }
+        #battleRoot .btl-arena{ padding:6px 12px; }
+        #battleRoot .px-unit .px-badge{ display:none; }
+        #battleRoot .btl-extra-slot{ height:30px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:30px; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit28): measured tuning round 2 =====
+         Card detail becomes an overlay inside the battle screen (like the
+         prototype): opening it no longer pushes the layout down. */
+      #battleRoot #cardDetailPanel.inline{ position:absolute; left:50%; transform:translateX(-50%); bottom:108px; width:min(680px,94%); max-height:none; margin:0; z-index:9; }
+      @media (min-width:641px){
+        #battleRoot .btl-bars{ height:136px; }
+      }
+      @media (max-height:960px){
+        #battleRoot .btl-arena .px-unit .px-sprite{ height:46px; }
+        #battleRoot .px-unit .px-name{ font-size:.72rem; }
+        #battleRoot .btl-board{ padding:6px 12px; }
+        #battleRoot .btl-bars{ margin-top:4px; }
+        #battleRoot .btl-meta{ margin-top:2px; }
+      }
+      @media (max-width:640px){
+        #battleRoot #cardDetailPanel.inline{ bottom:96px; }
+        #battleRoot .btl-reward{ grid-template-columns:1fr; }
+        #battleRoot .btl-arena .px-unit{ min-width:0; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ max-width:76px; }
+        #battleRoot .px-unit .px-name{ font-size:11px; }
+      }
+      @media (max-height:560px){
+        #battleRoot #cardDetailPanel.inline{ bottom:64px; }
+        #battleRoot .btl-bars{ height:96px; }
+        #battleRoot .btl-meta{ height:54px; font-size:12px; line-height:1.3; }
+        html.ds-big #battleRoot .btl-meta, html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:54px; font-size:12px; }
+        #battleRoot .btl-energy{ font-size:14px; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ height:42px; }
+        #battleRoot .btl-extra-slot{ height:26px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:26px; }
+        #battleRoot #btlEndBtn{ line-height:1.35; }
+        #battleRoot .btl-hand{ padding:10px 10px 8px; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit29): measured tuning round 3 ===== */
+      #battleRoot .btl-reward-modal .btl-card{ max-width:none; }
+      @media (max-width:640px){
+        #battleRoot .btl-party{ flex-wrap:wrap; }
+        #battleRoot .btl-arena{ padding:8px 8px 6px; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ max-width:64px; }
+        #battleRoot .btl-meta{ font-size:11.5px; line-height:1.25; }
+        #battleRoot .btl-energy{ font-size:14px; }
+      }
+      @media (max-height:560px){
+        #battleRoot .btl-bars{ height:88px; }
+        #battleRoot .btl-arena{ padding:6px 8px; }
+        #battleRoot .btl-meta{ height:52px; }
+        html.ds-big #battleRoot .btl-meta, html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:52px; }
+        #battleRoot .btl-od-banner{ font-size:12px; padding:2px 8px; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit30): measured tuning round 4 ===== */
+      @media (max-width:640px){
+        #battleRoot .btl-head{ gap:4px 6px; }
+        #battleRoot .btl-head h3{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; }
+        html.ds-big #battleRoot .btl-head h3, html.ds-max #battleRoot .btl-head h3, html.ds-full #battleRoot .btl-head h3{ font-size:15px; }
+        #battleRoot .btl-head .btl-toggle{ font-size:11.5px; padding:2px 7px; }
+        html.ds-big #battleRoot .btl-head .btl-toggle, html.ds-max #battleRoot .btl-head .btl-toggle, html.ds-full #battleRoot .btl-head .btl-toggle{ font-size:11.5px; }
+        #battleRoot .btl-bar-row{ padding:3px 8px; font-size:.76rem; }
+        #battleRoot .btl-bar{ height:8px; }
+        #battleRoot .btl-bars{ height:148px; }
+        html.ds-big #battleRoot .btl-bars, html.ds-max #battleRoot .btl-bars, html.ds-full #battleRoot .btl-bars{ height:148px; }
+        #battleRoot .px-badge{ font-size:9px; padding:0 3px; line-height:1.2; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ height:40px; }
+        #battleRoot .btl-meta{ font-size:11px; line-height:1.2; }
+        #battleRoot .btl-energy{ font-size:13px; }
+        #battleRoot .btl-actions .btl-end-btn{ font-size:.82rem; line-height:1.25; padding:6px 12px; }
+      }
+      @media (max-height:560px){
+        #battleRoot .btl-extra-slot{ height:30px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:30px; }
+        #battleRoot .btl-bars{ height:76px; }
+        html.ds-big #battleRoot .btl-bars, html.ds-max #battleRoot .btl-bars, html.ds-full #battleRoot .btl-bars{ height:76px; }
+        #battleRoot .btl-od-banner{ line-height:1.25; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit31): measured tuning round 5 (portrait) ===== */
+      @media (max-width:640px){
+        #battleRoot .btl-head{ padding:4px 10px; }
+        #battleRoot .btl-od-banner{ font-size:11px; line-height:1.25; padding:2px 8px; }
+        #battleRoot .btl-bars{ height:160px; }
+        html.ds-big #battleRoot .btl-bars, html.ds-max #battleRoot .btl-bars, html.ds-full #battleRoot .btl-bars{ height:160px; }
+        #battleRoot .btl-badge{ font-size:.62rem; line-height:1.15; padding:0 5px; }
+        html.ds-big #battleRoot .btl-badge, html.ds-max #battleRoot .btl-badge, html.ds-full #battleRoot .btl-badge{ font-size:.62rem; }
+        #battleRoot .btl-bar-row{ font-size:.72rem; line-height:1.25; }
+        #battleRoot .btl-pred{ font-size:.68rem; line-height:1.25; }
+        #battleRoot .btl-actions .btl-end-btn{ font-size:.75rem; white-space:nowrap; padding:6px 10px; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit32): measured tuning round 6 (portrait) ===== */
+      @media (max-width:640px){
+        #battleRoot .btl-head .btl-auto-toggle{ font-size:10.5px; padding:1px 5px; }
+        html.ds-big #battleRoot .btl-head .btl-auto-toggle, html.ds-max #battleRoot .btl-head .btl-auto-toggle, html.ds-full #battleRoot .btl-head .btl-auto-toggle{ font-size:10.5px; }
+        #battleRoot #btlEndBtn{ font-size:.78rem; white-space:nowrap; padding:6px 10px; line-height:1.3; }
+        #battleRoot .btl-bars{ height:188px; }
+        html.ds-big #battleRoot .btl-bars, html.ds-max #battleRoot .btl-bars, html.ds-full #battleRoot .btl-bars{ height:188px; }
+        #battleRoot .btl-extra-slot{ height:48px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:48px; }
+        #battleRoot .btl-hpbar{ height:9px; }
+        #battleRoot .btl-bar-row{ gap:2px 6px; line-height:1.15; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit33): resident banner row + rec chip edge ===== */
+      #battleRoot .btl-od-banner.resident{ display:flex; align-items:center; justify-content:center; gap:6px 10px; flex-wrap:nowrap; }
+      #battleRoot .btl-od-banner.resident .od-sub{ white-space:nowrap; }
+      @media (max-width:640px){
+        #battleRoot .btl-od-banner.resident{ flex-wrap:wrap; }
+      }
+      @media (max-width:960px){
+        #battleRoot .btl-tile .t-rec{ left:0; }
+      }
+      @media (max-height:560px){
+        #battleRoot .btl-tile .t-rec{ left:0; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit34): resident banner scope fix ===== */
+      @media (max-width:640px){
+        #battleRoot .btl-od-banner.resident{ display:block; }
+        #battleRoot .btl-extra-slot{ height:50px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:50px; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit35): badge pills + PC bars worst-case fit ===== */
+      #battleRoot .btl-badge{ white-space:nowrap; }
+      @media (min-width:961px) and (min-height:561px){
+        #battleRoot .btl-badge{ font-size:.68rem; }
+        #battleRoot .btl-bars{ height:152px; }
+        #battleRoot .btl-pred{ font-size:.72rem; line-height:1.25; }
+        #battleRoot .btl-arena{ padding:6px 14px; }
+        #battleRoot .btl-arena .px-unit .px-sprite{ height:50px; }
+        #battleRoot .btl-meta{ height:60px; font-size:.8rem; line-height:1.28; }
+        html.ds-big #battleRoot .btl-meta, html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:60px; }
+        #battleRoot .btl-extra-slot{ height:38px; }
+        html.ds-big #battleRoot .btl-extra-slot, html.ds-max #battleRoot .btl-extra-slot, html.ds-full #battleRoot .btl-extra-slot{ height:38px; }
+        #battleRoot .btl-rec-slot{ height:30px; }
+        html.ds-big #battleRoot .btl-rec-slot, html.ds-max #battleRoot .btl-rec-slot, html.ds-full #battleRoot .btl-rec-slot{ height:30px; }
+        #battleRoot .btl-log{ height:40px; font-size:.78rem; line-height:1.3; }
+        html.ds-big #battleRoot .btl-log, html.ds-max #battleRoot .btl-log, html.ds-full #battleRoot .btl-log{ height:40px; }
+        #battleRoot .btl-intro{ font-size:.74rem; line-height:1.3; }
+        #battleRoot .btl-head h3{ font-size:1rem; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit36): meta box to measured content ===== */
+      @media (min-width:961px) and (min-height:561px){
+        #battleRoot .btl-meta{ height:64px; }
+        html.ds-big #battleRoot .btl-meta, html.ds-max #battleRoot .btl-meta, html.ds-full #battleRoot .btl-meta{ height:64px; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix (edit37): rec slot measured height + chip anchoring ===== */
+      @media (min-width:961px) and (min-height:561px){
+        #battleRoot .btl-rec-slot{ height:34px; }
+        html.ds-big #battleRoot .btl-rec-slot, html.ds-max #battleRoot .btl-rec-slot, html.ds-full #battleRoot .btl-rec-slot{ height:34px; }
+      }
+      @media (max-width:960px){
+        #battleRoot .btl-tile .t-rec{ left:0; transform:none; }
+      }
+      @media (max-height:560px){
+        #battleRoot .btl-tile .t-rec{ left:0; transform:none; }
+      }
+  </style>
+
+  <style>
+      /* ===== v63 fix3 (A案): battle screen returns to the v60 scrolling form =====
+         戦闘画面は v60 と同じ画面スクロール型に戻す（ボードが上、手札とログは下へ続く）。
+         手札タイルは全枚数で v60 寸法を維持し、枚数では縮めない。手札領域の内側
+         スクロールは付けない。画面が勝手に動く事だけを禁じ、スクロール位置は
+         renderBattle 側の保存・復元と合わせて保持する。ログは v60 形
+         （max-height＋枠内スクロール）のまま。 */
+      #battleRoot.btl-screen{ position:fixed; inset:0; display:block; overflow-y:auto; overflow-x:hidden; overflow-anchor:none; }
+      @media (min-width:961px) and (min-height:561px){ #battleRoot .btl-bars{ height:164px; } }
+      #battleRoot.btl-screen.overlay-open{ overflow-y:hidden; }
+      #battleRoot .btl-wrap{ display:block; flex:none; min-height:0; height:auto; }
+      #battleRoot .btl-board{ flex:none; height:auto; }
+      #battleRoot .btl-rec-slot, #battleRoot .btl-extra-slot, #battleRoot #btlDetailSlot, #battleRoot .btl-hand-note{ flex:none; }
+      #battleRoot .btl-intro{ flex:none; height:auto; overflow:visible; }
+      #battleRoot .btl-hand{ flex:none; height:auto; min-height:104px; overflow:visible; align-content:flex-start; margin-right:0; }
+      #battleRoot .btl-actions{ flex:none; position:static; margin-right:0; }
+      #battleRoot .btl-wrap > .btl-choice-note{ flex:none; height:auto; max-height:none; overflow:visible; }
+      #battleRoot .btl-log{ height:auto; max-height:132px; overflow-y:auto; }
+      html.ds-big #battleRoot .btl-log, html.ds-max #battleRoot .btl-log, html.ds-full #battleRoot .btl-log{ height:auto; }
+      @media (min-width:1280px){ #battleRoot .btl-log{ max-height:165px; } }
+      @media (min-width:1750px){ #battleRoot .btl-log{ max-height:185px; } }
+      @media (min-width:2200px){ #battleRoot .btl-log{ max-height:205px; } }
+      #battleRoot .btl-tile{ width:var(--tile,78px); height:var(--tile,78px); min-height:0; }
+      /* カード詳細は v60 の形（手札の上のスロットに差し込むインナー表示）に戻す */
+      #battleRoot #cardDetailPanel.inline{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-height:none; margin:10px 0 2px; z-index:auto; }
+      @media (max-height:560px){
+        #battleRoot .btl-log{ position:static; width:auto; height:auto; margin-top:10px; background:transparent; }
+        #battleRoot .btl-hand{ padding-bottom:10px; }
+      }
+  </style>
+</head>
   <body>
     <div class="fixed-clock" aria-label="現在時刻">
       <div class="clock-time" id="clockTime">--:--</div>
@@ -1875,7 +2551,7 @@
             <dt>レアレリック</dt>
             <dd>レリックには通常／レア／秘宝のレア度があります。レアは第2層以降の宝箱・ボス・エリート・強化強敵から低確率で出ます。レアの例：「雷の心」（2ターン目以降は毎ターン エネルギー+1。初ターンは効果なし。<b>1個限定</b>：所持済みのものは抽選に出ません）、「雷紋の貯蔵庫」（使わなかったエネルギーを最大2まで持ち越し。<b>1個限定</b>）、「命のりんご」（最大HP+20、重ね持ち可・上限+60）、「吸収の小瓶」（与えたダメージの5%を回復（1つにつき）、1戦闘の回復上限は20×個数。重ね持ちで率・上限とも個数ぶん伸びます。雷撃型の継戦特性の吸収とは重ねて合計で効きます）。通常の新顔には「守りの欠片」（ターン終了時、残りブロックの25%を持ち越し。重ね持ちで+15%ずつ・上限75%）と「朝露の鈴」（毎ターン開始時にブロック+3、重ね持ちで+2ずつ・上限+11）があります。ブロックの持ち越しは二層制です：<b>カード版</b>（堅守の結界など）は「そのターン限り」で、そのターンの終了時にだけブロックが全額持ち越されます。<b>レリック版</b>（守りの欠片）は常時の一部持ち越しです。両方が使えるターンは重複せず、大きい方を適用します。棘は戦闘中ずっと残ります。いずれも戦闘専用で、生産には影響しません。<b>秘宝</b>は大アルカナ22枚それぞれの秘宝レリック（全て<b>1個限定</b>）で、入手先は深層（第3層以降）のボス撃破・強化強敵・宝箱からの低確率に限られます。効果は各カードの意味に沿って、本編の全体生産・タップ・もこもこ威力のプールに効くものと、戦闘専用のものが混ざっています。</dd>
             <dt>休憩の3択と新ノード</dt>
-            <dd>休憩は「HP回復」「そのラン中だけエネルギー最大値+1（重ね可）」「カード強化」の3択です。カード強化は<b>そのカードの長所（看板の数値＝ダメージ／ブロック／回復／棘）を伸ばす</b>形で、休憩ではコスト2以上のカードはコスト-1のみ、コスト0〜1のカードは看板の数値+3。ドローやエネルギーなど数値を持たない札は空振りせず、休憩ではドロー+1が伸びます。火傷量・束縛の割合・痺れ確率といった属性の持ち味も、強化で少し伸びます。名前に+が付き、そのラン中だけ有効です。休憩のカード強化には、カード強化材料<b>「ノイズの核」が1つ</b>必要です。新ノード：<b>整理</b>（デッキから1枚削除するか、ギャンブル失敗で付いたデバフを1つ解除するか、どちらか一方を行えます）、<b>ギャンブル強化</b>（成功率60%。成功時はコスト0〜1で看板の数値+6、コスト2以上ではコスト-1＋看板の数値+3の両取り、数値のない札はエネルギー+1などの大当たり。失敗でデバフ：看板の数値-2／最低1、数値のない札はコスト+1。どちらもそのラン中だけ。「やめておく」も選べます）、<b>強化強敵</b>（通常エリートより明確に強い敵。報酬はレアレリック抽選を含む豪華なもので、運命の欠片も多め）。休憩のカード強化もギャンブル強化も整理も、カードを選ぶと内容のプレビューが出て、確認してから確定する2段式です（選んだだけでは何も起きません。誤タップで大事なカードを失うことはありません）。マップのノードはタップで選択・確認、ダブルタップ／ダブルクリックでそのまま進入できます。</dd>
+            <dd>休憩は「HP回復」「そのラン中だけエネルギー最大値+1（重ね可）」「カード強化」の3択です。カード強化は<b>そのカードの長所（看板の数値＝ダメージ／ブロック／回復／棘）を伸ばす</b>形で、休憩ではコスト2以上のカードはコスト-1のみ、コスト0〜1のカードは看板の数値+3。ドローやエネルギーなど数値を持たない札は空振りせず、休憩ではドロー+1が伸びます。火傷量・束縛の割合・痺れ確率といった属性の持ち味も、強化で少し伸びます。名前に+が付き、そのラン中だけ有効です。休憩のカード強化には、カード強化材料<b>「ノイズの核」が1つ</b>必要です。新ノード：<b>整理</b>（デッキから1枚削除するか、ギャンブル失敗で付いたデバフを1つ解除するか、どちらか一方を行えます）、<b>ギャンブル強化</b>（成功率60%。成功時はコスト0〜1で看板の数値+6、コスト2以上ではコスト-1＋看板の数値+3の両取り、数値のない札はエネルギー+1などの大当たり。失敗でデバフ：看板の数値-2／最低1、数値のない札はコスト+1。どちらもそのラン中だけ。「やめておく」も選べます）、<b>強化強敵</b>（通常エリートより明確に強い敵。報酬はレアレリック抽選を含む豪華なもので、運命の欠片も多め）。休憩のカード強化もギャンブル強化も整理も、カードを選ぶと内容のプレビューが出て、確認してから確定する2段式です（選んだだけでは何も起きません。誤タップで大事なカードを失うことはありません）。マップのノードはタップすると、そのまま進みます（戦闘ノードはタップで即戦闘です）。</dd>
             <dt>二段強化と強化の差別化</dt>
             <dd>休憩の強化とギャンブル強化は、<b>同じカードに重ねて二段目まで</b>育てられます（表示は「++」）。二段目の数値も、そのカードの長所の方向にもう一段伸びます。ギャンブル失敗のデバフは二段目への挑戦でも付きうるのでご注意を（育てた強化段そのものは壊れません。デバフ・強化ともそのラン中だけ）。また、よく似たカード同士は<b>強化で役割が分かれます</b>：強化の「効果追加」の中身が札ごとに違い、例えば「ペンタクルの8」はブロック量が大きく伸びる防御量特化、「堅守の結界」は持ち越しに棘が付く形、「カップの2」はドローが付く形に育ちます。カード入手時や図鑑では強化の「方向」だけが表示され、具体的な数値・結果は強化画面で確定前に表示されます。</dd>
             <dt>ノイズの核（カード強化材料）と代替報酬</dt>
@@ -2380,7 +3056,7 @@ function defaultState(){
     battleAutoRemember:true,
     battleAutoLast:false,
     naviWarn:true,   /* v61：オート戦闘のナビ警告（もこもこの危険警告）のON/OFF。既定ON */
-    btlIntroSeen:false,   /* v62：戦闘の導入説明を全文で見たか（初回の潜行だけ全文表示にする） */
+    btlIntroSeen:false,   /* v63：戦闘の導入説明を全文で見たか（初回の潜行だけ全文表示にする） */
     /* カード＋ノード便の新フィールド（旧セーブは初期値で移行）：
        noiseCores＝カード強化材料「ノイズの核」の所持数（恒常在庫。休憩のカード強化で消費）
        cardsSeen＝カード図鑑の発見記録（カードID→true）
@@ -2927,12 +3603,11 @@ function parseSave(raw){
     if(typeof d.battleAutoRemember !== "boolean") d.battleAutoRemember = true;
     if(typeof d.battleAutoLast !== "boolean") d.battleAutoLast = false;
     if(typeof d.naviWarn !== "boolean") d.naviWarn = true;
-    if(typeof d.btlIntroSeen !== "boolean") d.btlIntroSeen = false;   /* v62追加項目 */
+    if(typeof d.btlIntroSeen !== "boolean") d.btlIntroSeen = false;   /* v63追加項目 */
     /* v61：時間制タイマーの意味変更（epoch期限→残り時間ミリ秒）への移行。
-       判定は移行前の元データ（o）で行う（既定値の fxVer:1 で誤って済んだことにしない）。
        旧セーブは「読み込んだ時点で残っている時間」に変換するので、
        閉じていた間の経過で切れてしまうことはない */
-    if(o.fxVer !== 1){
+    if(d.fxVer !== 1){
       var fxNow61 = Date.now();
       if(typeof d.catcherUntil === "number" && d.catcherUntil > 0) d.catcherUntil = Math.max(0, d.catcherUntil - fxNow61);
       if(d.itemFx && typeof d.itemFx === "object"){ ["crystal","feather","drop","apple"].forEach(function(k){ if(typeof d.itemFx[k] === "number" && d.itemFx[k] > 0) d.itemFx[k] = Math.max(0, d.itemFx[k] - fxNow61); }); }
@@ -3162,7 +3837,7 @@ function toast(msg){
   pumpToast();
 }
 function pumpToast(){
-  /* v62（項目9）：勝利報酬のオーバーレイ表示中はトーストを出さない（報酬が覆われないように）。
+  /* v63（項目9）：勝利報酬のオーバーレイ表示中はトーストを出さない（報酬が覆われないように）。
      キューに残しておき、報酬が片付いたタイミングで流す */
   if(typeof BTL !== "undefined" && BTL && BTL.phase === "won" && BTL.rewardChoices) return;
   while(toastActive.length < TOAST_MAX_VISIBLE && toastQueue.length > 0){
@@ -5718,7 +6393,7 @@ document.querySelectorAll("[data-contact-cat]").forEach(function(b){
 var cmb61 = $("contactMailBtn");
 if(cmb61) cmb61.addEventListener("click", function(){
   var subject = "【放置ゲーム 雷の魔導士りんご】" + contactCat61;
-  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v62（APP_VERSION 16）\n\n内容：\n（ここに書いてください）" +
+  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v63（APP_VERSION 17）\n\n内容：\n（ここに書いてください）" +
     (contactCat61 === "不具合の報告" ? "\n\n※ 不具合の報告では、セーブファイルがあると助かります。設定タブの「セーブの書き出し」→「ファイルに保存」で出した .txt ファイルを、このメールに添付してください。" : "");
   location.href = "mailto:mokomoko-py@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
@@ -7625,7 +8300,6 @@ function dgnFinishRun(){
 /* ---------- 潜入セットアップ（型選択→ボーナス選択→開始）。メモリ上のみで、閉じても損はしない ---------- */
 var dgnSetup = null;
 var dgnSelected = null;
-var dgnDeckPopup = false;   /* v61：ラン中のデッキ一覧ポップアップの開閉（実行時状態・保存しない） */
 /* フリービルド構築中のデッキ名の下書き：カードの増減で画面が再描画されても、
    入力途中の名前が消えないよう、入力欄の値をそのまま保持する（セーブ対象ではない） */
 var dgnFreeNameDraft = null;
@@ -7939,16 +8613,27 @@ function dgnEnterNode(id){
     run.state = "battle";
     run.pending = id;
   }
-  /* v62（項目8）：戦闘ノードはタップで即戦闘にする（確認ポップアップを経由しない）。
+  /* v63（項目1）：戦闘ノードはタップで即戦闘にする（開始前パネルは廃止）。
      オートの初期値は従来のパネルと同じ規則（前回値を覚える設定なら前回値、そうでなければ手動）。
-     ポップアップにあった情報（基礎補正・デッキ枚数・勝利報酬・深層の強化）は戦闘画面のメタ行へ移した。
-     なお run.state === "battle" のまま再読み込みした場合は、従来のパネルから開始できる（保険として残す） */
+     パネルにあった情報（基礎補正・デッキ枚数・勝利報酬・深層の強化）は戦闘画面のメタ行と導入説明へ移した。
+     再読み込み時は、セーブ読み込み時の正規化が state="battle" を開始前のマップ状態へ
+     巻き戻す（既存仕様）ため、パネル経路は作らない（＝マップ復帰） */
   if(node.type !== "chest" && run.state === "battle" && run.pending === id && !BTL){
     startBattle(S.battleAutoRemember ? !!S.battleAutoLast : false);
   }
   saveGame(true);
   render();
-  /* v61：進入結果のパネルはマップの上のポップアップで開くため、スクロールで寄せる処理は不要になった */
+  /* 進入結果のパネル（休憩・イベント等）はマップの下に出るため、画面の外にあると
+     「タップしても何も起きない」ように見える。宝箱（その場で結果が見える）と同じ
+     感覚に寄せるため、操作が要るパネルは画面内へ寄せる。戦闘ノードは即戦闘に
+     なったので対象外。宝箱は従来どおりマップ上で完結させる。 */
+  if(node.type !== "chest" && run.state !== "battle" && typeof dgnScreenOpen !== "undefined" && dgnScreenOpen){
+    var pn = $("dgnPanel");
+    if(pn && pn.scrollIntoView){
+      try{ pn.scrollIntoView({ block:"nearest", behavior:"smooth" }); }
+      catch(e){ try{ pn.scrollIntoView(); }catch(e2){} }
+    }
+  }
 }
 /* ---------- 休憩3択／整理／ギャンブル強化（戦闘バッチ） ---------- */
 function dgnFinishNodeState(run, logMsg){
@@ -8969,6 +9654,7 @@ function btlHealParty(amount, sourceName){
 function startBattle(auto){
   var run = S.dungeonRun;
   if(!run || run.state !== "battle" || BTL) return;
+  btlScrGood = 0; btlScrTarget = 0; btlScrPending = -1;   /* v63 fix3（A案）：新しい戦闘は画面の先頭から */
   var node = dgnNodeById(run, run.pending);
   if(!node) return;
   var kind = node.type === "boss" ? "boss" : (node.type === "elite" ? "elite" : (node.type === "power" ? "power" : "normal"));
@@ -10334,7 +11020,7 @@ function btlCommitVictory(chosenCardId){
   }
   saveGame(true);
   render();
-  pumpToast();   /* v62：報酬オーバーレイ表示中に遅延していたトーストを流す */
+  pumpToast();   /* v63：報酬オーバーレイ表示中に遅延していたトーストを流す */
 }
 function btlDefeat(){
   if(!BTL) return;
@@ -10551,30 +11237,81 @@ function btlWarnKeepAuto(){
 /* 広い画面ではアリーナのドット絵を大きく出す（戦闘シーンの見やすさ優先） */
 function btlPxScale(){
   var w = (typeof window !== "undefined" && window.innerWidth) || 0;
-  var hgt = (typeof window !== "undefined" && window.innerHeight) || 0;
-  /* v61：横持ち（幅＞高さ・背の低い画面）では1段大きく出し、アリーナが画面の主役になるようにする */
-  if(w > hgt && hgt > 0 && hgt <= 520 && w < 1280) return 1.28;
   return w >= 2200 ? 1.75 : (w >= 1750 ? 1.5 : (w >= 1280 ? 1.28 : 1));
 }
-/* 手札タイル：手札の枚数と欄の幅から大きさを決め、スクロールなしで全枚が収まるようにする */
+/* 手札タイル：欄の幅から大きさを決める（v60の形。枚数では縮めない。手札領域は必要な高さをそのまま取り、戦闘画面側がスクロールする） */
 function btlFitHand(){
   var handEl = document.querySelector("#battleRoot .btl-hand");
   if(!handEl || !BTL) return;
   var w = handEl.clientWidth - 20;   /* 左右パディング分 */
+  w -= btlWindowScrollbarWidth();   /* v63 fix3（A案）：v60の実効幅（背面ページのスクロールバー分を差し引いた幅）に揃え、タイル寸法をv60と一致させる */
   if(w <= 0) return;
-  var n = Math.max(1, BTL.handTileCount || BTL.hand.length);   /* v62：集約後のタイル数で大きさを決める */
+  var n = Math.max(1, BTL.hand.length);   /* v63修正便：手札一覧（全札タイル）に戻したため実枚数で決める */
   var perRow = w >= 900 ? 12 : (w >= 560 ? 8 : 5);
   perRow = Math.max(1, Math.min(perRow, n));
   var size = Math.floor((w - (perRow - 1) * 8) / perRow);
   /* v51：広い画面ではタイルの上限も段階的に大きくし、下限も少し上げる（効果文字の収まり優先） */
   var maxTile = window.innerWidth >= 2200 ? 128 : (window.innerWidth >= 1750 ? 118 : (window.innerWidth >= 1280 ? 106 : 84));
-  /* v61：横持ち（背の低い画面）では手札タイルも1段大きくする（横画面で手札が小さな1列に縮む問題への対処） */
-  if(window.innerWidth > window.innerHeight && window.innerHeight <= 520 && window.innerWidth < 1280) maxTile = 106;
   size = Math.max(48, Math.min(maxTile, size));
+  /* v63 fix3（A案）：高さに合わせて縮める処理は撤去。タイル寸法は幅だけから決まる（v60の形） */
   handEl.style.setProperty("--tile", size + "px");
 }
 if(typeof window !== "undefined" && window.addEventListener){
   window.addEventListener("resize", function(){ if(BTL) btlFitHand(); });
+}
+/* v63 fix3（A案）：ウィンドウのスクロールバー幅（クラシックバーの環境でのみ15px前後）。
+   v60では背面ページのバー幅だけ画面が狭く、その実効幅でタイル寸法が決まっていた */
+var btlSbWidth = -1;
+function btlWindowScrollbarWidth(){
+  if(btlSbWidth >= 0) return btlSbWidth;
+  if(!document.body) return 0;
+  var d = document.createElement("div");
+  d.style.cssText = "position:absolute;top:-9999px;left:-9999px;width:100px;height:100px;overflow:scroll;visibility:hidden;";
+  document.body.appendChild(d);
+  var w = d.offsetWidth - d.clientWidth;
+  if(d.parentNode) d.parentNode.removeChild(d);
+  btlSbWidth = (w > 0 && w < 40) ? w : 0;
+  return btlSbWidth;
+}
+/* ---------- v63 fix3（A案）：戦闘画面のスクロール位置の保持 ----------
+   判定はすべて renderBattle の中でのみ行う（scrollイベントは使わない）。
+   ・btlScrGood＝利用者の正位置、btlScrTarget＝直前の復元で書いた値。
+   ・復元の書き込みが内容の一時的な縮みで切り取られたら（読み戻しが目標
+     未満）、btlScrPending に目標を残し、その間に入ってくる入口値は
+     切り取りの途中経過として扱い、正位置を動かさない。ただし利用者が
+     実際にスクロール操作をしたら（ホイール／タッチ／スクロールバーの
+     ドラッグ／スクロールキー）、保留はその時点で終わり、次の入口値を
+     利用者の位置として採用する。保留が立ったまま内容が恒常的に短く
+     なると、古い目標が蘇る事故になるため（実測）。
+   ・それ以外の入口値は利用者自身のスクロールなので、正位置として採用
+     する。「最大値ちょうどへの着地は切り取り」という判定は、内容が
+     恒常的に縮んだ後に利用者が新しい最大値へ止めた場合と区別がつかず
+     古い位置を蘇らせたため、採らない（実測）。
+   scrollイベントの「安定したら確定」方式は、オート戦闘でレイアウトが
+   呼吸する（手札の増減で最大値が揺れる）ため、切り取りの着地値が描画
+   間隔より長く残って正位置化してしまう事故が実測で起きたので採らない。
+   ジェスチャ推定・入口キャプチャ単独も同様の実測で不採用になった。 */
+var btlScrGood = 0;
+var btlScrTarget = 0;
+var btlScrPending = -1;
+var btlScrUserMoved = false;
+if(typeof document !== "undefined" && document.addEventListener){
+  document.addEventListener("wheel", function(e){ if(e.target && e.target.closest && e.target.closest("#battleRoot")) btlScrUserMoved = true; }, { capture: true, passive: true });
+  document.addEventListener("touchmove", function(e){ if(e.target && e.target.closest && e.target.closest("#battleRoot")) btlScrUserMoved = true; }, { capture: true, passive: true });
+  document.addEventListener("touchend", function(e){ if(e.target && e.target.closest && e.target.closest("#battleRoot")) btlScrUserMoved = true; }, { capture: true, passive: true });
+  var btlScrPtrX = -1, btlScrPtrY = -1;
+  document.addEventListener("pointerdown", function(e){ btlScrPtrX = e.clientX; btlScrPtrY = e.clientY; }, true);
+  document.addEventListener("pointermove", function(e){
+    if(!e.buttons || btlScrPtrX < 0) return;
+    if(Math.abs(e.clientX - btlScrPtrX) + Math.abs(e.clientY - btlScrPtrY) < 5) return;
+    if(e.target && e.target.closest && e.target.closest("#battleRoot")) btlScrUserMoved = true;
+  }, { capture: true, passive: true });
+  document.addEventListener("pointerup", function(){ btlScrPtrX = -1; btlScrPtrY = -1; }, true);
+  document.addEventListener("keydown", function(e){
+    if(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].indexOf(e.key) < 0) return;
+    var r = document.getElementById("battleRoot");
+    if(r && !r.hidden) btlScrUserMoved = true;
+  }, true);
 }
 /* ---------- 演出バッチ：FXレイヤーの組み立て（モーション・粒子・浮かぶ数字・出したカードの表示） ---------- */
 function btlParticles(cx, cy, color, n, spread){
@@ -10609,7 +11346,7 @@ function btlFxHtml(){
   var showHeal = (fx && fx.kind === "heal") || BTL.fxHeal;
   if(fx){
     var big = fx.power >= 2;
-    /* v62（項目2）：行動チップ（▶カード名）は浮遊表示をやめ、役者の頭上スロット（renderBattle内）へ移した */
+    /* v63（項目2）：行動チップ（▶カード名）は浮遊表示をやめ、役者の頭上スロット（renderBattle内）へ移した */
     if(fx.kind === "bolt"){
       /* 紅雷：その場から離れた位置へ紅い稲妻を落とす＋紅い粒子 */
       out += '<svg class="btl-boltfx' + (big ? " big" : "") + '" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><polyline points="58,2 30,62 50,62 22,120 44,118 18,158" fill="none" stroke="#ff3b30" stroke-width="7" stroke-linejoin="round" style="filter:drop-shadow(0 0 9px rgba(255,60,50,.95));"/><polyline points="58,2 30,62 50,62 22,120 44,118 18,158" fill="none" stroke="#ffd9d2" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -10716,7 +11453,7 @@ function renderBattle(){
   if(cdp && root.contains(cdp)){ document.body.appendChild(cdp); cdp.classList.remove("inline"); }
   var dr = $("dungeonRoot");
   if(dr) dr.style.display = BTL ? "none" : "";
-  root.className = BTL ? "btl-screen" : "";
+  root.className = BTL ? ("btl-screen" + ((BTL.warnPopup || BTL.handExpand || (BTL.phase === "won" && BTL.rewardChoices)) ? " overlay-open" : "")) : "";   /* v63（項目6）：警告・報酬・展開のオーバーレイ表示中は背面の戦闘画面スクロールを止め、バーを1本に統一する */
   if(!BTL){
     if(root.innerHTML) root.innerHTML = "";
     return;
@@ -10729,8 +11466,7 @@ function renderBattle(){
   h += '<div class="btl-head"><h3>⚔ ' + (BTL.nodeType === "boss" ? "ボス戦" : (BTL.nodeType === "elite" ? "エリート戦" : (BTL.nodeType === "power" ? "強化強敵戦" : "戦闘"))) + " ― " + escapeHtml(e.def.name) + ((BTL.depth || 1) > 1 ? "（深層第" + BTL.depth + "層）" : "") + '</h3>' +
     '<button class="btl-auto-toggle" id="btlAutoBtn" type="button" aria-pressed="' + (BTL.auto ? "true" : "false") + '">' + "オート：" + (BTL.auto ? "ON" : "OFF") + "</button>" +
     '<button class="btl-auto-toggle" id="btlOneTapBtn" type="button" aria-pressed="' + (S.oneTapBattle ? "true" : "false") + '">1タップ使用：' + (S.oneTapBattle ? "ON" : "OFF") + "</button>" +
-    '<button class="btl-auto-toggle" id="btlRecBtn" type="button" aria-pressed="' + (S.audio && S.audio.recGlow !== false ? "true" : "false") + '">おすすめ表示：' + (S.audio && S.audio.recGlow !== false ? "ON" : "OFF") + "</button>" +
-    '<button class="btl-auto-toggle" id="btlOptBtn" type="button">⚙ オプション</button></div>';
+    '<button class="btl-auto-toggle" id="btlRecBtn" type="button" aria-pressed="' + (S.audio && S.audio.recGlow !== false ? "true" : "false") + '">おすすめ表示：' + (S.audio && S.audio.recGlow !== false ? "ON" : "OFF") + "</button></div>";
   /* 戦闘バッチ2：戦闘画面の中でも演出速度を切り替えられるようにする（設定タブと同じ S.audio を共有） */
   function spdBtns(attr, cur, opts){
     return opts.map(function(o){
@@ -10872,7 +11608,7 @@ function renderBattle(){
     (blkNorm > 0 ? '<div class="seg-blk" style="left:' + blkCarryPct + '%;width:' + blkNormPct + '%;"></div>' : "") + partyGhost + "</div>";
   var foeBar = '<div class="btl-hpbar foe' + (pv && pv.lethal ? " lethal" : "") + '"><div class="seg-hp" style="width:' + ePct + '%;"></div>' +
     (e.block > 0 ? '<div class="seg-blk" style="left:0;width:' + foeBlkPct + '%;"></div>' : "") + foeGhost + "</div>";
-  /* v62（項目1）：状態異常はアイコン＋数字のバッジに圧縮する。説明の全文は BTL.statusDetails に積み、
+  /* v63（項目1）：状態異常はアイコン＋数字のバッジに圧縮する。説明の全文は BTL.statusDetails に積み、
      バッジのタップでバー直下の帯（画面内に収まる表示）で開く */
   BTL.statusDetails = {};
   function stBadge(key, text, cls, ts){
@@ -10937,27 +11673,27 @@ function renderBattle(){
     '<div class="btl-legend"><span><span class="sw sw-hp"></span>HP</span><span><span class="sw sw-blk"></span>ブロック（通常）</span><span><span class="sw sw-blkc"></span>ブロック（持ち越し分）</span>' + (BTL.retainTurn ? '<span class="btl-carry-chip">🛡このターン終了時：ブロック全額持ち越し</span>' : (blkCarry > 0 ? '<span class="btl-carry-chip">🛡持ち越し中</span>' : "")) + "</div>" + predHtml + statusPopHtml + "</div>";
   h += '<div class="btl-meta"><span class="btl-energy">⚡エネルギー ' + BTL.energy + "</span><span>ターン <b>" + BTL.turn + "</b></span><span>山札 <b>" + BTL.drawPile.length + "</b>枚</span><span>捨て札 <b>" + BTL.discardPile.length + "</b>枚</span><span>基礎補正：攻撃 <b>+" + BTL.atkPct + "%</b></span><span>デッキ <b>" + (S.dungeonRun ? S.dungeonRun.deck.length : 0) + "</b>枚</span><span>勝利報酬：運命の欠片 <b>+" + dgnBattleShards(BTL.nodeType, BTL.depth) + "</b>" + (BTL.nodeType !== "boss" ? "＋カード3択" : "") + "</span>" + (BTL.nextAtk > 0 ? "<span>次の攻撃 <b>+" + BTL.nextAtk + "</b>（切り札の強化）</span>" : "") + (BTL.retainTurn ? "<span>🛡このターンのブロックは<b>終了時に全額持ち越し</b>（そのターン限り）</span>" : "") + ((BTL.thorns || 0) > 0 ? "<span>🌵棘 <b>" + BTL.thorns + "</b></span>" : "") + "</div>";
   h += "</div>";   /* v57：btl-board（固定表示の盤面）はここまで */
-  h += boardExtra;   /* v57：ODバナー／カットインは盤面の下に出す */
-  /* v62（項目10）：導入説明は初回の潜行だけ全文。以降は短文＋「詳しく見る」。
+  h += '<div class="btl-extra-slot">' + boardExtra + "</div>";   /* v63（R-A）：高さ固定の枠で出し、演出が出ても下の要素を押し下げない */
+  /* v63（項目10）：導入説明は初回の潜行だけ全文。以降は短文＋「詳しく見る」。
      表示先は盤面の下の帯で、操作の邪魔をしない場所に置く */
   (function(){
     var deckN = S.dungeonRun ? S.dungeonRun.deck.length : 0;
-    var traitObj = null;
-    for(var dti = 0; dti < DECK_TYPES.length; dti++){ if(DECK_TYPES[dti].id === BTL.trait) traitObj = DECK_TYPES[dti]; }
-    var introText = "この戦闘は " + deckN + " 枚のデッキで戦います" + (traitObj ? "（系統：" + traitObj.name + "）" : "") + "。手札は毎ターン5枚に引き直し、エネルギーは毎ターン3まで回復します。" +
+    var runT = S.dungeonRun;
+    var traitName = runT ? (runT.deckType === "free" ? "フリービルド" : (deckTypeById(runT.deckType) ? deckTypeById(runT.deckType).name : "混合")) : "混合";
+    var introText = "この戦闘は " + deckN + " 枚のデッキで戦います（系統：" + traitName + "）。手札は毎ターン5枚に引き直し、エネルギーは毎ターン3まで回復します。" +
       "りんごの札はタップで詳細を開いて「使う」か、設定の「1タップで即使用」でそのまま出せます。もこもこ・精霊・コピー体は自動で動き、行動した役者の頭上に▶チップが出ます。" +
       "敵の「次の行動」はHPバーの横に予告されます。ブロックはダメージを先に受け止め、状態異常はバッジをタップすると説明が開きます。" +
       (BTL.ghostRun ? "コピー体は各ターン、行動上限まで動きます。切り札ゲージが満タンになると切り札を放ちます。" : "仲間やコピー体を編成すると、ここに一緒に表示されます。") +
       "深い層ほど敵は強くなります。ピンチの時は「休憩」ノードで回復を。";
     if(!S.btlIntroSeen){
-      h += '<div class="btl-intro">📖 ' + introText + '<div class="btn-row"><button type="button" class="primary-btn" id="btlIntroOk">分かった（次から短く表示）</button></div></div>';
+      h += '<div class="btl-warn-overlay"><div class="modal btl-intro-modal" role="dialog" aria-modal="true" aria-label="カードバトルの進め方"><h2>📖 カードバトルの進め方</h2><p class="note btl-intro-text">' + introText + '<div class="btn-row" style="justify-content:center;"><button type="button" class="primary-btn" id="btlIntroOk">分かった（次から短く表示）</button></div></div></div>';
     } else {
       h += '<div class="btl-intro">📖 カードバトル（手札5枚／エネルギー3、仲間は自動で動きます）' + (BTL.introOpen ? "<br>" + introText : "") + ' <button type="button" class="ghost-btn" id="btlIntroToggle">' + (BTL.introOpen ? "閉じる" : "詳しく見る") + "</button></div>";
     }
   })();
   /* カード詳細の差し込み先：アリーナとHPバーを覆わず、手札の上に固定表示する */
   h += '<div id="btlDetailSlot"></div>';
-  /* v62（項目9）：勝利報酬はこの場所では描かず、前面中央のオーバーレイで出す（この下のオーバーレイ節を参照） */
+  /* v63（項目9）：勝利報酬はこの場所では描かず、前面中央のオーバーレイで出す（この下のオーバーレイ節を参照） */
   if(BTL.phase === "won"){
     h += '<p class="btl-choice-note"><b>勝利！</b></p>';
   } else if(BTL.phase === "lost"){
@@ -10979,48 +11715,28 @@ function renderBattle(){
         return (k > 0 ? '<span class="rc-arrow">→</span>' : "") + '<button class="btl-rec-btn" type="button" data-btl-rec="' + r.idx + '"' + (rDis ? " disabled" : "") + ">" + r.n + ". " + escapeHtml(rc ? cardDisplayName(re.id, re.mod, re.deb) : "") + "</button>";
       }).join("") + "</div>";
     }
-    h += '<div class="btl-hand-note">手札 ' + BTL.hand.length + '枚（左から エンジン系→バフ系→防御系→攻撃系 の順・同じ札は ×N の1タイルに集約しています） ― ' + (S.oneTapBattle ? "1タップ使用ON：タイルをタップするとそのまま使えます（詳細は長押し）" : "タイルをタップするとカード詳細が開きます（そのまま「使う」もできます）") + '</div>' + recChipHtml + '<div class="btl-hand">' + (function(){
+    h += '<div class="btl-hand-note">手札 ' + BTL.hand.length + '枚（左から エンジン系→バフ系→防御系→攻撃系 の順・グループ内は同名の札をまとめ、実効コストの安い順に並んでいます） ― ' + (S.oneTapBattle ? "1タップ使用ON：タイルをタップするとそのまま使えます（詳細は長押し）" : "タイルをタップするとカード詳細が開きます（そのまま「使う」もできます）") + '</div>' + '<div class="btl-rec-slot">' + recChipHtml + '</div>' + '<div class="btl-hand">' + (function(){
       /* 手札の並び順（v50）：表示だけカテゴリ順（エンジン→バフ→防御→攻撃、
          グループ内はカード名で同名をまとめ（強化違い含む）、実効コスト昇順、
          同条件は引いた順）。山札・捨て札の順序や BTL.hand 自体には触らない
-         v62（項目6）：(カードID, 強化段階mod, デバフdeb) が同じ札は1タイルに集約し ×N を出す。
-         同じ名前の段階違いが4種類以上ある名前は1タイルにまとめ、「展開」オーバーレイで段階を選ぶ。
+         v63修正便：手札は v60 の一覧形式に戻す（全ての札を個別タイルで表示し、
+         強化段階の違いはタイル上の表記で区別する）。集約タイルと展開オーバーレイは廃止。
          手札の枚数制限は設けない（無制限のまま） */
       var view = BTL.hand.map(function(entry, i){
         var cc = entry ? effCard(entry.id, entry.mod, entry.deb) : null;
         return { entry:entry, i:i, cost: cc ? cc.cost : 99, grp: btlHandGroup(cc), name: cc ? cc.name : "" };
       });
       view.sort(function(a, b){ return (a.grp - b.grp) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)) || (a.cost - b.cost) || (a.i - b.i); });
-      var kindsById = {};
-      view.forEach(function(v){ if(!v.entry) return; var k = (v.entry.mod || 0) + "|" + (v.entry.deb || 0); (kindsById[v.entry.id] = kindsById[v.entry.id] || {})[k] = true; });
-      var collapsed = {};
-      Object.keys(kindsById).forEach(function(cid){ if(Object.keys(kindsById[cid]).length > 3) collapsed[cid] = true; });
-      var tiles = [];
-      view.forEach(function(v){
-        if(!v.entry) return;
-        var key = collapsed[v.entry.id] ? ("all|" + v.entry.id) : (v.entry.id + "|" + (v.entry.mod || 0) + "|" + (v.entry.deb || 0));
-        var t = null;
-        for(var ti = 0; ti < tiles.length; ti++){ if(tiles[ti].key === key){ t = tiles[ti]; break; } }
-        if(!t){ t = { key:key, cid:v.entry.id, items:[] }; tiles.push(t); }
-        t.items.push(v);
-      });
-      BTL.handTileCount = tiles.length;
-      return tiles.map(function(t){
-        var hv = t.items[0], entry = hv.entry, i = hv.i;
-        var c = entry ? effCard(entry.id, entry.mod, entry.deb) : null;
-        if(!c) return "";
-        var effTxt = cardTileSummary(c);
-        var unafford = c.cost > BTL.energy || BTL.phase !== "play";
-        var isEng = btlIsEngineCard(c);
-        var engLeft = isEng ? btlEngineLeft(entry.id) : -1;
-        var recN = null;
-        t.items.forEach(function(v2){ var rn = recMap[v2.i]; if(rn != null && (recN == null || rn < recN)) recN = rn; });
-        var stackBadge = t.items.length > 1 ? '<span class="t-stack">×' + t.items.length + "</span>" : "";
-        if(collapsed[t.cid]){
-          var kinds = Object.keys(kindsById[t.cid]).length;
-          return '<button class="btl-tile ' + cardCls(c) + ' stack-all" type="button" data-btl-expand="' + t.cid + '" aria-label="' + escapeHtml(c.name) + 'の段階を選ぶ">' + stackBadge + '<span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(c.name) + '</span><span class="t-eff">段階 ' + kinds + '種・計' + t.items.length + '枚（タップで展開）</span>' + (recN != null ? '<span class="t-rec">おすすめ' + recN + "</span>" : "") + "</button>";
-        }
-        return '<button class="btl-tile ' + cardCls(c) + (unafford ? " unaffordable" : "") + (isEng && engLeft <= 0 ? " capped" : "") + (recN != null ? " rec" : "") + '" type="button" data-btl-card="' + i + '" aria-label="' + escapeHtml(c.name) + 'の詳細を開く">' + stackBadge + '<span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(entry.id, entry.mod, entry.deb)) + '</span><span class="t-eff">' + effTxt + "</span>" + (isEng ? '<span class="t-left">あと' + engLeft + "回</span>" : "") + (recN != null ? '<span class="t-rec">おすすめ' + recN + "</span>" : "") + "</button>";
+      return view.map(function(hv){
+      var entry = hv.entry, i = hv.i;
+      var c = entry ? effCard(entry.id, entry.mod, entry.deb) : null;
+      if(!c) return "";
+      var effTxt = cardTileSummary(c);
+      var unafford = c.cost > BTL.energy || BTL.phase !== "play";
+      /* v49：エンジン札にはターン内の残り回数「あと○回」を出す（0回は薄くする） */
+      var isEng = btlIsEngineCard(c);
+      var engLeft = isEng ? btlEngineLeft(entry.id) : -1;
+      return '<button class="btl-tile ' + cardCls(c) + (unafford ? " unaffordable" : "") + (isEng && engLeft <= 0 ? " capped" : "") + (recMap[i] ? " rec" : "") + '" type="button" data-btl-card="' + i + '" aria-label="' + escapeHtml(c.name) + 'の詳細を開く"><span class="t-cost">' + c.cost + '</span><span class="t-mark">' + cardMark(c) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(entry.id, entry.mod, entry.deb)) + '</span><span class="t-eff">' + effTxt + "</span>" + (isEng ? '<span class="t-left">あと' + engLeft + "回</span>" : "") + (recMap[i] ? '<span class="t-rec">おすすめ' + recMap[i] + "</span>" : "") + "</button>";
       }).join("");
     })() + "</div>";
     h += '<div class="btl-actions"><button class="primary-btn" id="btlEndBtn" type="button"' + (BTL.phase !== "play" || BTL.auto ? " disabled" : "") + ">ターン終了（仲間と敵が動きます）</button></div>";
@@ -11030,17 +11746,17 @@ function renderBattle(){
   h += '<div class="btl-log">' + BTL.log.slice().reverse().map(function(x){ return "<div>" + escapeHtml(x) + "</div>"; }).join("") + "</div>";
   /* 説明類は戦闘画面の一番下にまとめる（上部はステータス・手札・アリーナに空ける） */
   h += '<p class="btl-choice-note">' + (BTL.ghostRun
-    ? "同行中の電子コピー体は、自分のデッキと判断で自動でカードを出して戦います（判断理由は戦闘ログに出ます）。ゲージが満タンになると切り札を切ります。コピー体同行中も、雷の魔導士側のオート戦闘が使えます（v61解禁）。仲間の行動は戦闘ログに必ず1行出ます。カードを出すと、対応する技のモーションと効果音が再生されます（演出の速さはこの画面の切替でも、設定でも変更できます）。"
-    : "役割：りんご＝カード、もこもこ＝援護、精霊・蒼＝防御寄り、精霊・紅＝攻撃寄り。仲間は自動で動きます：もこもこ（小攻撃／回復）、精霊・蒼（小攻撃＋隔ターンでブロック、開始時ブロック+4）、精霊・紅（毎ターン攻撃、味方の自動攻撃+1）。仲間は1人ずつ順番に大きく動くので、誰が何をしたかモーションで分かります。サポートの行動は戦闘ログに必ず1行出ます。カードを出すと、対応する技のモーションと効果音が再生されます（演出の速さはこの画面の切替でも、設定でも変更できます）。") + "</p>";
+    ? "同行中の電子コピー体は、自分のデッキと判断で自動でカードを出して戦います（判断理由は戦闘ログに出ます）。ゲージが満タンになると切り札を切ります。演出の速さはこの画面の切替でも、設定でも変更できます。"
+    : "役割：りんご＝カード、もこもこ＝援護、精霊・蒼＝防御寄り、精霊・紅＝攻撃寄り。仲間は自動で動き、行動は戦闘ログに必ず1行出ます。演出の速さはこの画面の切替でも、設定でも変更できます。") + "</p>";
   h += "</div>";
-  /* v62（項目9）：勝利報酬は前面中央のオーバーレイで出す（盤面の下に埋もれさせない）。
+  /* v63（項目9）：勝利報酬は前面中央のオーバーレイで出す（盤面の下に埋もれさせない）。
      各カードは「選ぶ」で1タップ確定。効果の詳細は「詳細」ボタン（任意）に分離し、確定の主導線にしない。
      表示中は pumpToast がトーストを遅延するので、報酬が覆われることはない */
   if(BTL.phase === "won" && BTL.rewardChoices){
     var runForDeck = S.dungeonRun;
-    var rwHtml = '<div class="btl-warn-overlay"><div class="modal btl-reward-modal" role="dialog" aria-modal="true" aria-label="カード報酬">' +
+    var rwHtml = '<div class="btl-warn-overlay"><div class="modal btl-reward-modal' + (BTL.showDeck ? " deck-open" : "") + '" role="dialog" aria-modal="true" aria-label="カード報酬">' +
       "<h2>🎁 カード報酬</h2>" +
-      '<p class="note">1枚選んでランのデッキに加えられます。「選ぶ」で即確定（確認画面は挟みません）。⭐の大アルカナは強力な切り札です。効果の確認は「詳細」から。受け取らない場合は代替報酬（ノイズの核 or 運命の欠片）が必ずもらえます。</p>' +
+      '<p class="note">1枚選んでデッキに加えられます。「選ぶ」で即確定。効果は「詳細」から。</p>' +
       '<div class="btl-reward">' + BTL.rewardChoices.map(function(cid){
         var c = cardById(cid);
         if(!c) return "";
@@ -11064,58 +11780,57 @@ function renderBattle(){
     rwHtml += "</div></div>";
     h += rwHtml;
   }
-  /* v62（項目6）：段階が4種類以上ある名前の「展開」オーバーレイ（画面内に収まる。選んだら閉じる） */
-  if(BTL.handExpand){
-    var exGroups = [];
-    BTL.hand.forEach(function(en, i){
-      if(!en || en.id !== BTL.handExpand) return;
-      var k = (en.mod || 0) + "|" + (en.deb || 0);
-      var g = null;
-      for(var gi2 = 0; gi2 < exGroups.length; gi2++){ if(exGroups[gi2].k === k){ g = exGroups[gi2]; break; } }
-      if(!g){ g = { k:k, items:[] }; exGroups.push(g); }
-      g.items.push({ en:en, i:i });
-    });
-    if(!exGroups.length){ BTL.handExpand = null; }
-    else {
-      var exCard = cardById(BTL.handExpand);
-      h += '<div class="btl-warn-overlay"><div class="modal btl-reward-modal" role="dialog" aria-modal="true" aria-label="カードの段階を選ぶ">' +
-        "<h2>" + escapeHtml(exCard ? (cardMark(exCard) + " " + exCard.name) : BTL.handExpand) + "（段階を選ぶ）</h2>" +
-        '<p class="note">強化の段階が違う札が ' + exGroups.length + ' 種あります。使う段階のタイルを選んでください（選ぶとこの表示は閉じます）。</p>' +
-        '<div class="btl-expand-list">' + exGroups.map(function(g){
-          var en0 = g.items[0].en, c0 = effCard(en0.id, en0.mod, en0.deb);
-          if(!c0) return "";
-          var playable0 = BTL.phase === "play" && !BTL.auto && c0.cost <= BTL.energy;
-          return '<button type="button" class="btl-tile ' + cardCls(c0) + (playable0 ? "" : " unaffordable") + '" data-btl-variant="' + g.items[0].i + '">' +
-            (g.items.length > 1 ? '<span class="t-stack">×' + g.items.length + "</span>" : "") +
-            '<span class="t-cost">' + c0.cost + '</span><span class="t-mark">' + cardMark(c0) + '</span><span class="t-name">' + escapeHtml(cardDisplayName(en0.id, en0.mod, en0.deb)) + '</span><span class="t-eff">' + cardTileSummary(c0) + "</span></button>";
-        }).join("") + "</div>" +
-        '<div class="btn-row" style="justify-content:center;"><button type="button" class="ghost-btn" id="btlExpandClose">やめる</button></div>' +
-        "</div></div>";
-    }
-  }
+  /* v63（項目6）：段階が4種類以上ある名前の「展開」オーバーレイ（画面内に収まる。選んだら閉じる） */
   /* オート危険警告（もこもこのナビ警告）：オートを止めて、手動に切り替えるか聞く */
   if(BTL.warnPopup){
     h += '<div class="btl-warn-overlay"><div class="modal" role="alertdialog" aria-modal="true" aria-label="オート戦闘の危険警告"><h2>🐦 もこもこのナビ警告</h2><p class="btl-warn-reason">' + escapeHtml(BTL.warnPopup) + '</p><p class="note">オートを止めました。どうしますか？</p><label class=\"btl-warn-navi\"><input type=\"checkbox\" id=\"btlWarnNoMore\"> 今後この警告を出さない</label><div class="btn-row" style="justify-content:center;"><button class="primary-btn" id="btlWarnManual" type="button">手動で戦う</button><button class="ghost-btn" id="btlWarnAuto" type="button">このままオートを続ける</button></div></div></div>';
   }
-  /* v61：戦闘オプション（戦闘を離れずに、その場で切り替える。保存先は設定タブと共通） */
-  if(BTL.optOpen){
-    h += '<div class="btl-warn-overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="戦闘オプション"><h2>⚙ 戦闘オプション</h2>' +
-      '<div class="btl-opt-rows">' +
-      '<div class="btl-opt-row"><span>🎵 BGM</span><button class="auto-toggle" id="btlOptBgm" type="button" aria-pressed="' + (S.audio.bgmOn ? "true" : "false") + '">' + (S.audio.bgmOn ? "ON" : "OFF") + '</button></div>' +
-      '<div class="btl-opt-row"><span>🔔 効果音</span><button class="auto-toggle" id="btlOptSfx" type="button" aria-pressed="' + (S.audio.sfxOn ? "true" : "false") + '">' + (S.audio.sfxOn ? "ON" : "OFF") + '</button></div>' +
-      '<div class="btl-opt-row"><span>🐦 ナビ警告（危険でオートを止める）</span><button class="auto-toggle" id="btlOptNavi" type="button" aria-pressed="' + (S.naviWarn !== false ? "true" : "false") + '">' + (S.naviWarn !== false ? "ON" : "OFF") + '</button></div>' +
-      '<div class="btl-opt-row"><span>⭐ おすすめ表示</span><button class="auto-toggle" id="btlOptRec" type="button" aria-pressed="' + (S.audio.recGlow !== false ? "true" : "false") + '">' + (S.audio.recGlow !== false ? "ON" : "OFF") + '</button></div>' +
-      '<div class="btl-opt-row"><span>👆 手札の1タップ使用</span><button class="auto-toggle" id="btlOptOneTap" type="button" aria-pressed="' + (S.oneTapBattle ? "true" : "false") + '">' + (S.oneTapBattle ? "ON" : "OFF") + '</button></div>' +
-      '</div><p class="note">設定タブと同じ保存先です（戦闘が終わっても残ります）。</p>' +
-      '<div class="btn-row" style="justify-content:center;"><button class="primary-btn" id="btlOptClose" type="button">閉じる</button></div></div></div>';
-  }
   /* v56：ログは時系列表示（最新が下）になったので、再描画のたびにログ欄の
      スクロール位置を保つ（下端を見ていた時は最新へ追随、読み返し中は位置を維持） */
+  /* v63 fix3（A案）：戦闘画面は画面スクロール型（v60形）のため、再描画で画面の
+     スクロール位置が勝手に変わらないよう保存・復元する。オーバーレイ表示中
+     （警告・報酬）は背面が固定されるので、その間は直前の位置を保持し続ける */
+  var scrOverlay = !!(BTL.warnPopup || BTL.handExpand || (BTL.phase === "won" && BTL.rewardChoices));
+  /* v63 fix3（A案）：この描画での復元目標を、入口の画面位置と直前の目標との
+     比較で決める（保持ブロックのコメント参照）。オーバーレイ中は判定しない */
+  var scrTarget = btlScrGood;
+  if(!scrOverlay){
+    var scrEntry = root.scrollTop;
+    var scrPreMax = root.scrollHeight - root.clientHeight;
+    var scrUserMoved = btlScrUserMoved;
+    btlScrUserMoved = false;
+    if(btlScrPending >= 0 && scrEntry <= btlScrPending && !scrUserMoved){
+      scrTarget = btlScrPending;
+    } else {
+      scrTarget = scrEntry;
+      btlScrGood = scrEntry;
+      btlScrPending = -1;
+    }
+  }
+  var oldHandEl = root.querySelector(".btl-hand");
+  var oldHandTop = oldHandEl ? oldHandEl.scrollTop : null;
   var oldLogEl = root.querySelector(".btl-log");
   var oldLogState = oldLogEl ? { top: oldLogEl.scrollTop, nearBottom: (oldLogEl.scrollHeight - oldLogEl.scrollTop - oldLogEl.clientHeight) < 48 } : null;
   root.innerHTML = h;
   var newLogEl = root.querySelector(".btl-log");
   if(newLogEl) newLogEl.scrollTop = (!oldLogState || oldLogState.nearBottom) ? newLogEl.scrollHeight : oldLogState.top;
+  var newHandEl = root.querySelector(".btl-hand");
+  if(newHandEl && oldHandTop !== null) newHandEl.scrollTop = oldHandTop;
+  /* v63 fix3（A案）：画面のスクロール位置を保持値へ戻す。レイアウト確定後にもう一度
+     戻し、内容の一時的な縮みで切り取られた位置がそのまま固定されるのを防ぐ */
+  if(!scrOverlay){
+    btlScrTarget = scrTarget;
+    root.scrollTop = scrTarget;
+    if(root.scrollTop < scrTarget) btlScrPending = scrTarget; else if(btlScrPending === scrTarget) btlScrPending = -1;
+    if(typeof requestAnimationFrame !== "undefined"){
+      requestAnimationFrame(function(){
+        if(root.classList && root.classList.contains("btl-screen")){
+          root.scrollTop = scrTarget;
+          if(root.scrollTop < scrTarget) btlScrPending = scrTarget; else if(btlScrPending === scrTarget) btlScrPending = -1;
+        }
+      });
+    }
+  }
   BTL.partyHit = false; BTL.enemyHit = false; BTL.foeAnim = false; BTL.actorAnim = null;
   /* 演出バッチ：演出状態は1回の描画で消費する */
   BTL.fx = null; BTL.fxHeal = false; BTL.floaters = []; BTL.flashFoe = {}; BTL.flashParty = {}; BTL.hpAnimFrom = null;
@@ -11140,41 +11855,6 @@ function renderBattle(){
     saveGame(true);
     renderBattle();
     toast("おすすめカード表示を" + (S.audio.recGlow ? "ONにしました" : "OFFにしました"));
-  });
-  var ob61 = $("btlOptBtn");
-  if(ob61) ob61.addEventListener("click", function(){ BTL.optOpen = true; renderBattle(); });
-  var oc61 = $("btlOptClose");
-  if(oc61) oc61.addEventListener("click", function(){ BTL.optOpen = false; renderBattle(); });
-  var obg61 = $("btlOptBgm");
-  if(obg61) obg61.addEventListener("click", function(){
-    if(!S.audio) S.audio = defaultAudio();
-    S.audio.bgmOn = !S.audio.bgmOn;
-    if(S.audio.bgmOn){ if(typeof AC !== "undefined" && AC && AC.state === "suspended"){ try{ AC.resume(); }catch(e){} } startBgm(); }
-    else stopBgmNow();
-    syncAudioControls(); saveGame(true); renderBattle();
-  });
-  var osf61 = $("btlOptSfx");
-  if(osf61) osf61.addEventListener("click", function(){
-    if(!S.audio) S.audio = defaultAudio();
-    S.audio.sfxOn = !S.audio.sfxOn;
-    syncAudioControls(); saveGame(true); renderBattle();
-  });
-  var onv61 = $("btlOptNavi");
-  if(onv61) onv61.addEventListener("click", function(){
-    S.naviWarn = S.naviWarn === false ? true : false;
-    lastBattleAutoSync = null; syncBattleAutoControl();
-    saveGame(true); renderBattle();
-  });
-  var orc61 = $("btlOptRec");
-  if(orc61) orc61.addEventListener("click", function(){
-    if(!S.audio) S.audio = defaultAudio();
-    S.audio.recGlow = S.audio.recGlow === false ? true : false;
-    saveGame(true); renderBattle();
-  });
-  var oot61 = $("btlOptOneTap");
-  if(oot61) oot61.addEventListener("click", function(){
-    S.oneTapBattle = !S.oneTapBattle;
-    syncOneTapControls(); saveGame(true); renderBattle();
   });
   var eb = $("btlEndBtn");
   if(eb) eb.addEventListener("click", btlEndTurn);
@@ -11238,11 +11918,11 @@ function renderBattle(){
       openCardDetail({ type:"reward", cid:cid, mod:0, card:cardById(cid) });
     });
   });
-  /* v62（項目9）：報酬カードの「選ぶ」は1タップでそのまま確定する */
+  /* v63（項目9）：報酬カードの「選ぶ」は1タップでそのまま確定する */
   root.querySelectorAll("[data-btl-reward-pick]").forEach(function(b){
     b.addEventListener("click", function(){ btlCommitVictory(b.getAttribute("data-btl-reward-pick")); });
   });
-  /* v62（項目1）：状態バッジのタップで詳細の帯を開閉する */
+  /* v63（項目1）：状態バッジのタップで詳細の帯を開閉する */
   root.querySelectorAll("[data-btl-status]").forEach(function(b){
     b.addEventListener("click", function(){
       var k = b.getAttribute("data-btl-status");
@@ -11252,25 +11932,12 @@ function renderBattle(){
   });
   var sbc = $("btlStatusClose");
   if(sbc) sbc.addEventListener("click", function(){ if(BTL){ BTL.statusDetailKey = null; renderBattle(); } });
-  /* v62（項目6）：まとめタイルの展開と、段階の選択 */
-  root.querySelectorAll("[data-btl-expand]").forEach(function(b){
-    b.addEventListener("click", function(){ if(BTL){ BTL.handExpand = b.getAttribute("data-btl-expand"); renderBattle(); } });
-  });
-  root.querySelectorAll("[data-btl-variant]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var idx = Number(b.getAttribute("data-btl-variant"));
-      if(BTL) BTL.handExpand = null;
-      btlActivateHandIdx(idx);
-    });
-  });
-  var exc = $("btlExpandClose");
-  if(exc) exc.addEventListener("click", function(){ if(BTL){ BTL.handExpand = null; renderBattle(); } });
-  /* v62（項目10）：導入説明の確認／開閉 */
+  /* v63（項目10）：導入説明の確認／開閉 */
   var iok = $("btlIntroOk");
   if(iok) iok.addEventListener("click", function(){ S.btlIntroSeen = true; saveGame(true); renderBattle(); });
   var itg = $("btlIntroToggle");
   if(itg) itg.addEventListener("click", function(){ if(BTL){ BTL.introOpen = !BTL.introOpen; renderBattle(); } });
-  /* v62（項目11）：警告の「今後この警告を出さない」→ naviWarn を OFF にし、設定・戦闘オプションと連動させる */
+  /* v63（項目11）：警告の「今後この警告を出さない」→ naviWarn を OFF にし、設定・戦闘オプションと連動させる */
   var wnm = $("btlWarnNoMore");
   if(wnm) wnm.addEventListener("change", function(){
     if(wnm.checked){
@@ -11449,9 +12116,8 @@ function openCardDetail(ctx){
       panel.classList.remove("inline");
     }
     panel.hidden = false;
-    if(slot && panel.scrollIntoView){
-      try{ panel.scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){ try{ panel.scrollIntoView(); }catch(e2){} }
-    }
+    /* v63修正便（揺れ対策）：詳細表示のたびに scrollIntoView で画面全体を
+       スムーズスクロールさせるのをやめた（表示位置が動く「揺れ」の主因だった） */
   }
 }
 function closeCardDetail(){
@@ -11561,15 +12227,27 @@ function dgnResolveEvent(choiceIdx){
 var dgnScreenOpen = false;
 function openDungeonScreen(){
   dgnScreenOpen = true;
+  if(document.body) document.body.classList.add("dgn-lock");   /* v63（項目6）：背面ページのスクロールを止め、バーを1本に統一する */
   bgmStep = 0;   /* ダンジョンBGMは次のバーから先頭のコードで切り替わる */
   var sc = $("dungeonScreen");
   if(sc) sc.hidden = false;
   lastDungeonSig = null;
   renderDungeon();
-  if(sc) sc.scrollTop = 0;
+  /* v63（強制スクロールなし）：潜入中は操作対象（マップ／選択パネル）が開いた時点で
+     見える位置まで画面側を寄せる（バーは sticky で常時表示される） */
+  if(sc){
+    var drun3 = S.dungeonRun;
+    var tgt3 = null;
+    if(drun3 && !drun3.finished) tgt3 = (drun3.state === "move") ? (sc.querySelector("[data-dgn-node]") || sc.querySelector(".dgn-map-wrap")) : sc.querySelector("#dgnPanel");
+    if(tgt3){
+      var sr3 = sc.getBoundingClientRect(), tr3 = tgt3.getBoundingClientRect();
+      sc.scrollTop = Math.max(0, sc.scrollTop + (tr3.top - sr3.top) - 62);
+    } else sc.scrollTop = 0;
+  }
 }
 function closeDungeonScreen(){
   dgnScreenOpen = false;
+  if(document.body) document.body.classList.remove("dgn-lock");   /* v63（項目6） */
   bgmStep = 0;   /* 通常BGMは次のバーから先頭のコードで切り替わる */
   var sc = $("dungeonScreen");
   if(sc) sc.hidden = true;
@@ -11975,8 +12653,8 @@ function renderDungeon(){
   } else if(!run && dgnSetup && !dgnSetup.type){
     /* セットアップ手順1：初期デッキの型を選ぶ（ラン開始時のみ。途中変更は不可） */
     var freeOk = freeBuildUnlocked();
-    h += '<div class="big-box"><h2>初期デッキの型を選ぶ（手順 1／2）</h2>' +
-      '<p class="note">パーティ：' + partyPreviewNames().map(function(n){ return escapeHtml(n); }).join("／") + '<br>今回の潜入で使う初期デッキの型を選びます。型は潜入の開始時にだけ選べて、途中では変えられません。選んだあと、ボーナスカード1枚を3択から加えて出発します。型のボタンをタップすると、そのまま手順2（ボーナス選択）へ進みます。斬撃型は刀（シュテルンブリッツ）未所持でも選べますが、その場合は基本の斬撃札で構成されます（刀を入手すると刀札入りの構成になります）。</p>' +
+    h += '<div class="big-box"><h2>初期デッキの型を選ぶ</h2>' +
+      '<p class="note">パーティ：' + partyPreviewNames().map(function(n){ return escapeHtml(n); }).join("／") + '<br>今回の潜入で使う初期デッキの型を選びます。型は潜入の開始時にだけ選べて、途中では変えられません。選んだあと、ボーナスカード1枚を3択から加えて出発します。斬撃型は刀（シュテルンブリッツ）未所持でも選べますが、その場合は基本の斬撃札で構成されます（刀を入手すると刀札入りの構成になります）。</p>' +
       '<div class="dgn-setup-types">' + DECK_TYPES.map(function(t){
         var dk = deckTypeDeck(t);
         var sub = (t.id === "zangeki" && !sternOwned()) ? '<span class="tdesc" style="color:#ffb27f;font-weight:700;">刀は未所持：基本の斬撃札で構成されます（ボス初回撃破で刀レリック入手）</span>' : "";
@@ -11992,8 +12670,8 @@ function renderDungeon(){
     /* セットアップ手順2：ボーナスカードを1枚選ぶ */
     var setupType = deckTypeById(dgnSetup.type);
     var setupDeckNow = dgnSetup.type === "free" ? (Array.isArray(dgnSetup.free) ? dgnSetup.free : []) : (setupType ? deckTypeDeck(setupType) : []);
-    h += '<div class="big-box"><h2>ボーナスカードを選ぶ（手順 2／2）</h2>' +
-      '<p class="note">初期デッキは「' + (dgnSetup.type === "free" ? "フリービルド型" : (setupType ? setupType.name : "")) + "」。出発前に、ボーナスカードを1枚だけデッキに加えられます。ボーナスカードをタップすると、そのまま出発します" + (sternOwned() ? "（シュテルンブリッツ所持のため、斬撃系カードも候補に混ざっています）" : "") + "。</p>" +
+    h += '<div class="big-box"><h2>ボーナスカードを選ぶ</h2>' +
+      '<p class="note">初期デッキは「' + (dgnSetup.type === "free" ? "フリービルド型" : (setupType ? setupType.name : "")) + "」。出発前に、ボーナスカードを1枚だけデッキに加えられます" + (sternOwned() ? "（シュテルンブリッツ所持のため、斬撃系カードも候補に混ざっています）" : "") + "。</p>" +
       (dgnSetup.type === "free" && dgnSetup.freeTrait ? '<p class="note" style="color:var(--gold);font-weight:700;">継戦特性：' + freeTraitLabel(dgnSetup.freeTrait) + "</p>" : "") +
       '<p class="note" style="margin-top:8px;">現在のデッキ（' + setupDeckNow.length + '枚・タップで詳細が見られます）：</p><div style="margin-top:2px;">' + setupDeckNow.map(function(cid){ var c = cardById(cid); return '<button type="button" class="dgn-deck-chip" data-dgn-setupdeck="' + cid + '">' + escapeHtml(c ? (cardMark(c) + " " + c.name) : cid) + "</button>"; }).join("") + "</div>" +
       '<div class="btl-reward">' + (dgnSetup.bonus || []).map(function(cid){
@@ -12017,28 +12695,19 @@ function renderDungeon(){
       '<div class="dgn-hpbar" style="margin-top:8px;"><div style="width:' + hpPct + '%"></div></div>' +
       ((run.chestHeat || 0) > 0 ? '<div class="chest-heat-note">🔥 宝の気配で異常が集まってきた——次の戦闘は強敵が出やすい（宝の気配 ' + run.chestHeat + '段：戦闘のたびに1段ずつ薄れます）</div>' : "") +
       (((run.eventAtkPct || 0) > 0 || (run.eventBlockTurn || 0) > 0 || run.eventLuck) ? '<p class="note" style="margin:8px 0 0;">✦ イベント特別バフ（このラン中）：' + [(run.eventAtkPct || 0) > 0 ? "雷の加護 攻撃+" + run.eventAtkPct + "%" : "", (run.eventBlockTurn || 0) > 0 ? "守りの加護 毎ターン開始ブロック+" + run.eventBlockTurn : "", run.eventLuck ? "実りの加護 レア抽選の追い風" : ""].filter(Boolean).join("／") + "</p>" : "") +
-      '<p class="note" style="margin:8px 0 0;">パーティ：' + (run.party || []).map(function(n){ return escapeHtml(n); }).join("／") + "（りんご＝カード、仲間は自動で動きます）" + (run.deckType === "free" ? "｜初期デッキの型：フリービルド型" + (run.freeTrait ? "｜" + freeTraitLabel(run.freeTrait) : "｜継戦特性なし") : (run.deckType && deckTypeById(run.deckType) ? "｜初期デッキの型：" + deckTypeById(run.deckType).name + "｜" + (deckTypeById(run.deckType).trait || "") : "")) + ((run.energyBonus || 0) > 0 ? "｜エネルギー最大値 +" + run.energyBonus + "（休憩の恵み・このラン中）" : "") + "｜デッキ " + run.deck.length + "枚</p>" +
-      '<div class="btn-row" style="margin:6px 0 2px;"><button class="ghost-btn" id="dgnDeckOpen" type="button">🃏 デッキを見る（' + run.deck.length + '枚）</button></div>' +
+      '<p class="note" style="margin:8px 0 0;">パーティ：' + (run.party || []).map(function(n){ return escapeHtml(n); }).join("／") + "（りんご＝カード、仲間は自動で動きます）" + (run.deckType === "free" ? "｜初期デッキの型：フリービルド型" + (run.freeTrait ? "｜" + freeTraitLabel(run.freeTrait) : "｜継戦特性なし") : (run.deckType && deckTypeById(run.deckType) ? "｜初期デッキの型：" + deckTypeById(run.deckType).name + "｜" + (deckTypeById(run.deckType).trait || "") : "")) + ((run.energyBonus || 0) > 0 ? "｜エネルギー最大値 +" + run.energyBonus + "（休憩の恵み・このラン中）" : "") + "｜デッキ（" + run.deck.length + "枚・タップで詳細が見られます）：</p>" +
+      deckSortBarHtml() +
+      '<div style="margin-top:2px;">' + sortedDeckView(run.deck, run.deckMods, run.deckDebuff).map(function(v){ var c = cardById(v.cid); return '<button type="button" class="dgn-deck-chip" data-deck-detail="' + v.di + '">' + escapeHtml(c ? (cardMark(c) + " " + cardDisplayName(v.cid, v.mod, v.deb)) : v.cid) + "</button>"; }).join("") + "</div>" +
       '<p class="note" style="margin:6px 0 0;">カードの印：⭐大アルカナ（切り札）／🔥ワンド（攻撃）／💧カップ（回復・防御）／⚔ソード（速攻・ドロー）／🪙ペンタクル（防御・獲得）｜系統：⚡雷撃／🗡斬撃／✊体術／🔮術式｜属性：🔥炎／💧水／🌪風／🪙土／⚡雷／無／🔮術</p></div>';
     h += '<div class="dgn-map-wrap">' + dgnMapSvg(run) + "</div>";
     /* ノード処理パネル */
-    /* v61：操作が要るパネル（戦闘の選択・休憩・整理・ギャンブル・イベント・踏破の選択）は
-       マップの上に重ねるポップアップで開く（下までスクロールしなくて済むように） */
-    var panelPop61 = ["battle","rest","tidy","gamble","event","depthChoice"].indexOf(run.state) >= 0;
-    if(panelPop61) h += '<div class="dgn-pop-backdrop"></div>';
-    h += '<div class="auto-box' + (panelPop61 ? " dgn-panel-pop" : "") + '" id="dgnPanel" style="margin-top:12px;">';
+    h += '<div class="auto-box" id="dgnPanel" style="margin-top:12px;">';
     if(run.state === "battle"){
-      var bn = dgnNodeById(run, run.pending);
-      var bt = bn ? DGN_TYPES[bn.type] : DGN_TYPES.battle;
-      var coopPanel = !!(run.ghosts && run.ghosts.length);
-      var autoDefault = (S.battleAutoRemember ? !!S.battleAutoLast : false);   /* v61：コピー体同行中もオート可 */
-      var fnd2 = dungeonFoundation();
-      h += "<h3 style=\"margin:0 0 6px;\">⚔ " + bt.label + "ノード ― カードバトル</h3>" +
-        '<p class="note">ノイズの塊がふわふわと漂って、道をふさいでいます（怖くないやつらです）。雷の魔導士のタロットカードで戦いましょう。デッキは小アルカナが中心で、大アルカナは勝利報酬の3択に混ざる切り札です。カードは⚡雷撃／🗡斬撃／✊体術／🔮術式の4系統があり、斬撃系はシュテルンブリッツ所持で報酬に混ざります。ブロック持ち越しと棘（攻撃を受けるたび反射）も新しい戦い方です。手札5枚／エネルギー3、仲間3人は自動で動きます。<br>基礎補正：最大HP <b>' + fnd2.maxHp + "</b>／攻撃 <b>+" + fnd2.atkPct + "%</b>（本編の進み具合から対数圧縮で算出）｜デッキ " + run.deck.length + "枚｜勝利報酬：運命の欠片 +" + dgnBattleShards(bn ? bn.type : "battle", run.depth || 1) + (coopPanel ? "（共闘ボーナスで1.5倍になります）" : "") + (bn && bn.type !== "boss" ? "＋カード報酬3択（大アルカナ入り）" : "") + ((run.depth || 1) > 1 ? "<br>深層第" + (run.depth || 1) + "層：敵のHPは約" + (Math.round(dgnDepthHpMult(run.depth || 1) * 10) / 10) + "倍・攻撃 +" + dgnDepthAtkBonus(run.depth || 1) + "に強化され、運命の欠片と共鳴の実りも厚くなっています。" : "") + (coopPanel ? "<br>👥 電子コピー体が同行中です：コピー体は自分のデッキと判断で戦います。<b>コピー体同行中もオート戦闘が使えます</b>（v61解禁。オートは戦闘だけに効き、ノード選択と潜行は手動のままです）。共闘ボーナス：運命の欠片1.5倍／強敵からノイズの核+1／レリックの追加抽選あり。" : "<br>戦い方は戦闘中も切り替えられます。" + (S.battleAutoRemember ? "（前回の選択が初期選択です）" : "（オート設定の記録はOFF：毎回選びます）")) + "<br>ダンジョンの中では専用のBGMが流れ、戦闘が始まると戦闘用BGMに切り替わります（終わるとマップとダンジョンBGMに戻ります）。</p>" +
-        '<div class="dgn-choice-row">' +
-        '<button class="primary-btn" id="dgnBattleManual" type="button">🃏 手動で戦う' + (autoDefault ? "" : "（選択中）") + "</button>" +
-        '<button class="' + (autoDefault ? "primary-btn" : "ghost-btn") + '" id="dgnBattleAuto" type="button">🤖 オートで戦う' + (autoDefault ? "（選択中）" : "") + "</button></div>" +
-        ((run.chestHeat || 0) > 0 && bn && bn.type === "battle" ? '<div class="chest-heat-note">🔥 宝の気配で異常が集まってきた——この戦闘は強敵（エリート）に化けるかもしれません（宝の気配 ' + run.chestHeat + '段）</div>' : "");
+      /* v63（項目1）：戦闘はノードタップで即開始され、前面の戦闘画面で進行する。
+         開始前パネル（長い導入文＋手動／オートの選択ボタン）は廃止したため、
+         ここには操作ボタンを一切出さない。再読み込みで state="battle" のまま
+         開かれることはない（読み込み時の正規化がマップ状態へ巻き戻す既存仕様） */
+      h += '<p class="note" style="margin:0;">⚔ 戦闘中です（戦闘画面で進行しています）。</p>';
     } else if(run.state === "depthChoice"){
       var nd = (run.depth || 1) + 1;
       h += "<h3 style=\"margin:0 0 6px;\">🏆 第" + (run.depth || 1) + "層フロア踏破！</h3>" +
@@ -12113,7 +12782,7 @@ function renderDungeon(){
         var st2 = DGN_TYPES[selNode.type];
         h += '<div class="dgn-confirm"><p class="note" style="margin:0 0 8px;"><b>' + st2.label + '</b>ノードへ進みますか？' + (selNode.type === "power" ? " 通常エリートより明確に強い敵との戦闘です。報酬はレアレリック抽選を含む豪華なもので、運命の欠片も多めです。" : "") + '</p><div class="dgn-choice-row" style="margin-top:0;"><button class="primary-btn" id="dgnConfirmEnter" type="button">進む</button><button class="ghost-btn" id="dgnConfirmCancel" type="button">やめる</button></div></div>';
       } else {
-        h += '<p class="note" style="margin:0;">光っているノードが次に進める場所です。タップすると、そのまま進みます。</p>';
+        h += '<p class="note" style="margin:0;">光っているノードが次に進める場所です。タップすると、そのまま進みます（戦闘ノードはタップで即戦闘です）。</p>';
       }
     }
     if(run.state !== "depthChoice"){
@@ -12123,13 +12792,6 @@ function renderDungeon(){
       h += '<div class="dgn-log" style="margin-top:8px;">' + run.log.slice(0, 8).map(function(x){ return "<div>" + escapeHtml(x) + "</div>"; }).join("") + "</div>";
     }
     h += "</div>";
-  }
-  /* v61：デッキ一覧ポップアップ（A3：マップを押し下げていた50枚の壁をこちらへ移した） */
-  if(run && !run.finished && dgnDeckPopup){
-    h += '<div class="dgn-pop-backdrop"></div><div class="auto-box dgn-panel-pop"><h3 style="margin:0 0 6px;">🃏 現在のデッキ（' + run.deck.length + '枚・タップで詳細が見られます）</h3>' +
-      deckSortBarHtml() +
-      '<div style="margin-top:2px;">' + sortedDeckView(run.deck, run.deckMods, run.deckDebuff).map(function(v){ var c = cardById(v.cid); return '<button type="button" class="dgn-deck-chip" data-deck-detail="' + v.di + '">' + escapeHtml(c ? (cardMark(c) + " " + cardDisplayName(v.cid, v.mod, v.deb)) : v.cid) + "</button>"; }).join("") + "</div>" +
-      '<div class="btn-row" style="margin-top:10px;"><button class="primary-btn" id="dgnDeckClose" type="button">閉じる</button></div></div>';
   }
   /* レリック一覧 */
   h += dgnRelicHtml();
@@ -12142,10 +12804,6 @@ function renderDungeon(){
   if(scEl && dgnScreenOpen) scEl.scrollTop = prevTop;
   var st = $("dgnStart");
   if(st) st.addEventListener("click", dgnBeginSetup);
-  var ddo61 = $("dgnDeckOpen");
-  if(ddo61) ddo61.addEventListener("click", function(){ dgnDeckPopup = true; lastDungeonSig = null; renderDungeon(); });
-  var ddc61 = $("dgnDeckClose");
-  if(ddc61) ddc61.addEventListener("click", function(){ dgnDeckPopup = false; lastDungeonSig = null; renderDungeon(); });
   root.querySelectorAll("[data-dgn-type]").forEach(function(b){
     b.addEventListener("click", function(){ dgnPickType(b.getAttribute("data-dgn-type")); });
   });
@@ -12305,9 +12963,8 @@ function dgnNodeFromEvent(e){
 }
 function dgnHandleNodeTap(id){
   if(!id) return;
-  /* v61：タップで即入場に変更した（従来の「1タップで選択→下の確認パネルで進む」を廃止し、
-     パネルへスクロールする手間をなくす）。進入の可否は dgnEnterNode 側の状態ガード
-     （state==="move" かつ到達可能ノード）が担保する */
+  /* v63（項目1）：タップで即入場（従来の「1タップで選択→確認して進入」を廃止）。
+     進入の可否は dgnEnterNode 側の状態ガード（state==="move" かつ到達可能ノード）が担保する */
   dgnTap.lastId = null; dgnTap.lastT = 0;
   dgnSelected = null;
   dgnEnterNode(id);
@@ -12442,7 +13099,7 @@ document.addEventListener("visibilitychange", function(){
 
 /* ---------- 起動 ---------- */
 /* バッチ4：アプリのバージョン（更新時の案内判定に使う） */
-var APP_VERSION = 16;
+var APP_VERSION = 17;
 var VERSION_KEY = "ringo_idle_app_version";
 var loadResult = loadGame();
 buyMode = S.buyMode;
