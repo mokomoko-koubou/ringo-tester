@@ -6420,7 +6420,7 @@ document.querySelectorAll("[data-contact-cat]").forEach(function(b){
 var cmb61 = $("contactMailBtn");
 if(cmb61) cmb61.addEventListener("click", function(){
   var subject = "【放置ゲーム 雷の魔導士りんご】" + contactCat61;
-  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v66（APP_VERSION 20）\n\n内容：\n（ここに書いてください）" +
+  var body = "種類：" + contactCat61 + "\n版：ブラウザ版\nバージョン：v67（APP_VERSION 21）\n\n内容：\n（ここに書いてください）" +
     (contactCat61 === "不具合の報告" ? "\n\n※ 不具合の報告では、セーブファイルがあると助かります。設定タブの「セーブの書き出し」→「ファイルに保存」で出した .txt ファイルを、このメールに添付してください。" : "");
   location.href = "mailto:mokomoko-py@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
@@ -6550,6 +6550,27 @@ function stopBgmNow(){
   bgmNodes = [];
   if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
 }
+/* v67：裏側（タブが隠れる／ウィンドウがフォーカスを失う）では、音だけを止める。
+   時計・生産・自動捕獲は v66 のまま裏でも進む。Electron ではウィンドウが裏に回っても
+   document.hidden が立たない場合がある（v66 のシェル実測でも、未表示ウィンドウで
+   visibilityState が visible のままだった）ため、visibilitychange と window の
+   blur/focus の両方を見て、止める・戻す処理は audioBackgroundUpdate() に集約する。
+   戻す時は S.audio の設定（ON/OFF・音量）どおりにだけ復帰し、勝手に変えない */
+var audioBlurred = (typeof document.hasFocus === "function" && !document.hasFocus());
+function audioInBackground(){ return document.hidden || audioBlurred; }
+function audioBackgroundUpdate(){
+  if(audioInBackground()){
+    /* 予約済みのBGMノードをすべて止めてから、コンテキストごと止める（v48対策：
+       suspend 中は currentTime が凍結する一方でタイマーはバーを積み増しうるため、
+       止めずに再開すると予約音が同じ時刻へ重なって一瞬うるさく被る） */
+    stopBgmNow();
+    if(AC && AC.state === "running"){ try{ AC.suspend(); }catch(e){} }
+  } else {
+    /* 戻ってきたら、設定がONのときだけ再開する。BGMは新しいバーから綺麗に再開する */
+    if(AC && AC.state === "suspended" && (S.audio.bgmOn || S.audio.sfxOn)){ try{ AC.resume(); }catch(e){} }
+    if(AC) startBgm();
+  }
+}
 function ensureAudio(){
   if(AC){ if(AC.state === "suspended") AC.resume(); return true; }
   try{
@@ -6573,6 +6594,7 @@ function applyAudioVolumes(){
 }
 function tone(dest, freq, freqEnd, dur, type, vol, when){
   if(!AC) return;
+  if(audioInBackground()) return;   /* v67：裏側では新規の発音を予約しない（suspend 中に積むと復帰時に重なって鳴るため。v48対策の延長） */
   var t0 = AC.currentTime + (when || 0);
   var o = AC.createOscillator(), g = AC.createGain();
   o.type = type || "sine";
@@ -6619,6 +6641,7 @@ function sfxFlip(){
 /* ---------- 演出バッチ：戦闘SE一式（WebAudio合成。既存の効果音ON/OFF・音量にそのまま追随） ---------- */
 function noiseHit(dur, vol, freq, when){
   if(!AC || !sfxReady()) return;
+  if(audioInBackground()) return;   /* v67：裏側では予約しない（tone と同じ） */
   var t0 = AC.currentTime + (when || 0);
   var len = Math.max(1, Math.floor(AC.sampleRate * dur));
   var buf = AC.createBuffer(1, len, AC.sampleRate);
@@ -7191,7 +7214,7 @@ function spawnFly(){
     S.items.apple = (S.items.apple || 0) + 1;
     gainMKC(1);
     /* v60：裏タブ中の自動捕獲は、音も個別トーストも出さずに数だけ貯める（復帰時にまとめ表示） */
-    if(auto && document.hidden){
+    if(auto && audioInBackground()){
       bgCatchCount++;
       bgCatchMkc += 1;
     } else {
@@ -7630,7 +7653,11 @@ document.addEventListener("click", function(e){
 
 /* ---------- オフライン報酬 ---------- */
 function offlineReward(){
-  var elapsed = (Date.now() - (S.lastTime || Date.now())) / 1000;
+  /* v67：起動直後に控えた bootLastTime で計算する。市場の期またぎ等で起動処理中の
+     saveGame（mkcMarketState 経由など）が S.lastTime を現在時刻に進めてしまうと、
+     ここで S.lastTime を読むと「閉じていた時間」が 0 になり報酬が付かないため */
+  var lt = (typeof bootLastTime === "number" && bootLastTime > 0) ? bootLastTime : (S.lastTime || Date.now());
+  var elapsed = (Date.now() - lt) / 1000;
   if(elapsed < 60) return;
   var rate = perSec();
   if(rate <= 0) return;
@@ -13193,18 +13220,11 @@ setInterval(function(){
 setInterval(function(){ saveGame(true); }, 5000);
 window.addEventListener("beforeunload", function(){ saveGame(true); });
 document.addEventListener("visibilitychange", function(){
-  if(document.hidden){
-    saveGame(true);
-    /* 裏側に回ったら、予約済みのBGMノードをすべて止めてから止める（閉じたつもりでも
-       鳴り続けないように）。suspend 中は currentTime が凍結する一方でタイマーは
-       バーを積み増しうるため、止めずに再開すると予約音が同じ時刻へ重なって
-       一瞬うるさく被る（v48対策：過ぎた予約音は鳴らさず捨てる） */
-    stopBgmNow();
-    if(AC && AC.state === "running"){ try{ AC.suspend(); }catch(e){} }
-  } else {
-    /* 戻ってきたら、設定がONのときだけ再開する。BGMは新しいバーから綺麗に再開する */
-    if(AC && AC.state === "suspended" && (S.audio.bgmOn || S.audio.sfxOn)){ try{ AC.resume(); }catch(e){} }
-    if(AC) startBgm();
+  if(document.hidden) saveGame(true);
+  /* v67：裏側での音の停止・復帰は audioBackgroundUpdate() に集約した
+     （blur/focus と共通。v48対策の「予約済みBGMノードを止めてから suspend」も中にある） */
+  audioBackgroundUpdate();
+  if(!document.hidden){
     /* v60：裏タブ中に自動捕獲が貯まっていたら、まとめトーストを1回だけ出す */
     if(bgCatchCount > 0){
       toast("おかえりなさい！裏で もこもこを" + bgCatchCount + "回 捕獲したよ（🪙MKC +" + bgCatchMkc + "）");
@@ -13212,12 +13232,18 @@ document.addEventListener("visibilitychange", function(){
     }
   }
 });
+/* v67：ウィンドウのフォーカス喪失・復帰でも、同じ停止・復帰を行う
+   （Electron でウィンドウが裏に回るケースは document.hidden が立たないため） */
+window.addEventListener("blur", function(){ audioBlurred = true; audioBackgroundUpdate(); });
+window.addEventListener("focus", function(){ audioBlurred = false; audioBackgroundUpdate(); });
 
 /* ---------- 起動 ---------- */
 /* バッチ4：アプリのバージョン（更新時の案内判定に使う） */
-var APP_VERSION = 20;
+var APP_VERSION = 21;
 var VERSION_KEY = "ringo_idle_app_version";
 var loadResult = loadGame();
+/* v67：起動直後の本来の lastTime を控える（オフライン計算用。理由は offlineReward 側の注記） */
+var bootLastTime = S.lastTime || 0;
 buyMode = S.buyMode;
 /* 踏破済み（踏破回数1以上）でシュテルンブリッツ未所持のセーブには、移行時に自動で授与する */
 if((S.dungeonClears || 0) >= 1 && grantSternblitz(false)) saveGame(true);
